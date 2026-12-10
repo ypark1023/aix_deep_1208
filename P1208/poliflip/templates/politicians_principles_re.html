@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공약기록 — 운영 원칙 및 수익 투명성</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/principles.css">
+</head>
+<body>
+  <!-- 공통 상단 헤더 (Django: base.html include 권장) -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.04)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="politicians_main.html" class="flex items-center gap-2 text-left group shrink-0">
+          <span class="w-9 h-9 rounded-2xl bg-cls-yellow text-cls-ink flex items-center justify-center text-base shadow-[0_3px_10px_rgba(255,225,77,0.45)] -rotate-3 group-hover:rotate-0 transition-transform">
+            📢
+          </span>
+          <span class="text-lg font-black tracking-tight text-cls-ink">공약기록</span>
+        </a>
+
+        <nav class="hidden md:inline-flex items-center bg-slate-100/90 p-1 rounded-xl gap-0.5 ml-1" aria-label="페이지 이동">
+          <a href="politicians_ranking.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">순위 보기</a>
+          <a href="politicians_detail.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">말바꿈 타임라인</a>
+          <a href="politicians_verify_feed.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">검증 요청</a>
+          <a href="politicians_board.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">동네 게시판</a>
+          <a href="politicians_rebuttal.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">반론 코너</a>
+          <a href="politicians_principles.html" class="px-2.5 py-1 rounded-lg text-xs font-black bg-white text-cls-ink shadow-xs whitespace-nowrap">운영 원칙</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <form action="politicians_full_ranking.html" method="get" class="hidden xl:flex items-center relative" role="search">
+          <input type="search" name="q" placeholder="의원 · 지역구 검색" aria-label="의원 및 지역구 통합 검색"
+                 class="w-36 2xl:w-44 bg-slate-100/90 focus:bg-white border border-transparent focus:border-cls-sky/40 rounded-full pl-3 pr-7 py-1.5 text-xs font-semibold text-cls-ink placeholder:text-cls-muted focus:outline-none focus:ring-2 focus:ring-cls-sky/20 transition-all" />
+          <button type="submit" aria-label="검색" class="absolute right-2 text-xs text-cls-muted hover:text-cls-ink">🔍</button>
+        </form>
+
+        <div class="inline-flex items-center gap-1.5" role="tablist" aria-label="직책 선택">
+          <button type="button" id="roleAsmBtn" role="tab" data-set-role="assembly" class="soft-btn px-2.5 sm:px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+            🏛️ 국회의원
+          </button>
+          <button type="button" id="roleGovBtn" role="tab" data-set-role="governor" class="soft-btn px-2.5 sm:px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+            🏙️ 광역시도단체장
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:hidden border-t border-slate-100 bg-white/95 px-3 py-2 space-y-2">
+      <div class="flex items-center gap-1 overflow-x-auto">
+        <a href="politicians_ranking.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">순위</a>
+        <a href="politicians_detail.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">타임라인</a>
+        <a href="politicians_verify_feed.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">검증요청</a>
+        <a href="politicians_board.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">게시판</a>
+        <a href="politicians_rebuttal.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">반론</a>
+        <a href="politicians_principles.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-black text-center bg-cls-yellow text-cls-ink whitespace-nowrap">원칙</a>
+      </div>
+      <form action="politicians_full_ranking.html" method="get" class="relative" role="search">
+        <input type="search" name="q" placeholder="의원 이름 · 지역구 통합 검색" aria-label="모바일 통합 검색"
+               class="w-full bg-slate-100 rounded-xl pl-3 pr-8 py-1.5 text-xs font-semibold text-cls-ink focus:outline-none focus:ring-2 focus:ring-cls-sky/30" />
+        <button type="submit" aria-label="검색" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs">🔍</button>
+      </form>
+    </div>
+  </header>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 flex flex-col lg:flex-row items-start gap-6">
+    <main class="flex-1 min-w-0 w-full space-y-7 fade-in">
+      <!-- 핵심 선언 배너 -->
+      <section class="board-card p-6 sm:p-8 overflow-visible space-y-4">
+        <div class="pin-dot bg-cls-ink"></div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-cls-mintSoft text-cls-mint">
+          🛡️ 공약기록 운영 헌장 · 수익 투명성 원칙
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-cls-ink">
+          정당·후보의 광고와 유료 노출은 일절 받지 않습니다
+        </h1>
+        <p class="text-xs sm:text-sm text-cls-sub font-medium leading-relaxed">
+          공약기록은 어느 정당이나 후보의 이해관계에도 치우치지 않고, 선관위 공약집·국회회의록·지자체 공고 등 <strong>1차 공식 원문</strong>만을 기준으로 기록합니다. 영리적 지속 가능성을 확보하되, 아래 4가지 원칙을 어기는 수익은 절대 받지 않습니다.
+        </p>
+
+        <div class="p-4 rounded-2xl bg-cls-coralSoft/70 border border-rose-200/80 flex items-start gap-3">
+          <span class="text-xl shrink-0">🚫</span>
+          <div class="text-xs sm:text-sm">
+            <div class="font-black text-cls-coral">정치 광고 · 유료 노출 원천 차단 원칙</div>
+            <p class="text-cls-sub font-semibold mt-0.5 leading-relaxed">
+              정당, 후보자, 정치 후원회, 선거 캠프의 배너 광고·상단 노출·기사형 협찬은 어떠한 경우에도 집행하지 않습니다. 우측 스카이스크래퍼와 게시판 광고 자리에는 <strong>지역 소상공인·로컬 브랜드·생활 서비스·공익 캠페인</strong> 광고만 허용합니다.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4대 핵심 운영 원칙 그리드 -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <article class="board-card p-6 space-y-3 overflow-visible">
+          <div class="pin-dot bg-cls-sky"></div>
+          <span class="text-xs font-black px-2.5 py-1 rounded-full bg-cls-skySoft text-cls-sky">원칙 01 · 원문 근거주의</span>
+          <h2 class="text-lg font-black text-cls-ink">1차 공식 자료만 기록, 미확인은 보류</h2>
+          <ul class="space-y-2 text-xs text-cls-sub font-medium leading-relaxed">
+            <li>• 선관위 선거공보, 국회회의록, 지자체 공약이행계획서, 확인된 언론 보도 원문 링크를 반드시 함께 첨부합니다.</li>
+            <li>• 재보궐 취임 6개월 미만, 자료 미공시, 교차 확인 대기 대상은 <strong>0점 처리하지 않고 [검증 보류]</strong>로 분리합니다.</li>
+          </ul>
+        </article>
+
+        <article class="board-card p-6 space-y-3 overflow-visible">
+          <div class="pin-dot bg-cls-mint"></div>
+          <span class="text-xs font-black px-2.5 py-1 rounded-full bg-cls-mintSoft text-cls-mint">원칙 02 · 공정 반론 보장</span>
+          <h2 class="text-lg font-black text-cls-ink">의원실 공식 반론·소명 동등 게재</h2>
+          <ul class="space-y-2 text-xs text-cls-sub font-medium leading-relaxed">
+            <li>• 말바꿈이나 이행 지연으로 기록된 모든 사안에 대해 해당 의원실·지자체의 공식 해명과 예산 근거 제출을 상시 접수합니다.</li>
+            <li>• 접수된 소명은 편집·왜곡 없이 <strong>[반론 코너]</strong>와 해당 타임라인에 원문 그대로 나란히 공개합니다.</li>
+          </ul>
+          <a href="politicians_rebuttal.html" class="inline-flex items-center gap-1 text-xs font-black text-cls-sky hover:underline pt-1">
+            ⚖️ 의원실 공식 반론 코너 바로가기 →
+          </a>
+        </article>
+
+        <article class="board-card p-6 space-y-3 overflow-visible">
+          <div class="pin-dot bg-cls-amber"></div>
+          <span class="text-xs font-black px-2.5 py-1 rounded-full bg-cls-yellowSoft text-amber-800">원칙 03 · 시민 후원 · 멤버십 투명성</span>
+          <h2 class="text-lg font-black text-cls-ink">후원금 사용 내역 매월 1일 공개</h2>
+          <ul class="space-y-2 text-xs text-cls-sub font-medium leading-relaxed">
+            <li>• 월 3,000~5,000원 정기 후원 멤버십은 <strong>우측 광고 제거, 내 지역구 월간 PDF 성적표 발송, 검증 요청 우선 가중치</strong> 혜택으로 환원합니다.</li>
+            <li>• 서버비(45%), 원문 검증(35%), 시민 청원 발송(20%) 집행 내역을 매월 1일 투명하게 공개합니다.</li>
+          </ul>
+          <a href="politicians_support.html" class="inline-flex items-center gap-1 text-xs font-black text-amber-700 hover:underline pt-1">
+            💛 정기 후원 멤버십 자세히 보기 →
+          </a>
+        </article>
+
+        <article class="board-card p-6 space-y-3 overflow-visible">
+          <div class="pin-dot bg-cls-coral"></div>
+          <span class="text-xs font-black px-2.5 py-1 rounded-full bg-cls-coralSoft text-cls-coral">원칙 04 · 비정치 로컬 · 공익 광고</span>
+          <h2 class="text-lg font-black text-cls-ink">광고 심의 기준 및 이해충돌 차단</h2>
+          <ul class="space-y-2 text-xs text-cls-sub font-medium leading-relaxed">
+            <li>• 허용: 지역 소상공인, 로컬 브랜드, 생활·금융 서비스, 비영리 공익 캠페인</li>
+            <li>• 금지: 정당·후보자·선거 관련 홍보, 특정 법안 로비성 광고, 허위·과장 광고</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- 원칙 05: AI 활용 범위 및 인간 최종 검수 원칙 (OpenAI API 2번·4번 안전장치) -->
+      <section class="board-card p-6 space-y-3 overflow-visible border border-blue-100/90">
+        <div class="pin-dot bg-cls-sky"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black px-2.5 py-1 rounded-full bg-cls-skySoft text-cls-sky">원칙 05 · AI 보조 및 인간 검수 원칙 (Human-in-the-Loop)</span>
+          <span class="text-[11px] font-extrabold text-cls-muted">OpenAI API 활용 안전장치</span>
+        </div>
+        <h2 class="text-lg font-black text-cls-ink">AI는 요약과 표현 순화 보조로만 사용하며, 단독 판정하지 않습니다</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-cls-sub font-medium leading-relaxed">
+          <div class="p-3.5 rounded-2xl bg-cls-skySoft/45 space-y-1">
+            <div class="font-black text-cls-ink">✨ AI 활용 범위</div>
+            <p>• 어려운 의안·회의록 원문의 <strong>2줄 쉬운 번역 및 카드뉴스 초안 요약</strong></p>
+            <p>• 시민 제보·청원의 <strong>중복 안건 안내 및 중립·정중한 표현 다듬기</strong></p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-cls-mintSoft/55 space-y-1">
+            <div class="font-black text-cls-ink">🛡️ 최종 판정 및 환각 방지</div>
+            <p>• AI가 단독으로 '말바꿈' 여부를 확정하거나 순위를 매기지 않습니다.</p>
+            <p>• 모든 최종 등재는 <strong>1차 공식 원문 링크 확인과 의원실 반론 절차</strong>를 거쳐 사람이 검수합니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 월간 투명성 리포트 요약 테이블 -->
+      <section class="board-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-black text-cls-ink">📊 최근 운영 투명성 공개 (샘플)</h2>
+            <p class="text-xs text-cls-muted font-medium">Django 어드민에서 매월 공시 데이터를 업데이트하는 영역입니다.</p>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-cls-sub">2026년 12월 기준</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3.5 rounded-2xl bg-slate-50">
+            <div class="text-[11px] font-bold text-cls-muted">정치 광고 집행</div>
+            <div class="text-lg font-black text-cls-coral font-mono mt-0.5">0건 (0%)</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50">
+            <div class="text-[11px] font-bold text-cls-muted">반론 접수·게재</div>
+            <div class="text-lg font-black text-cls-mint font-mono mt-0.5">100% 반영</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50">
+            <div class="text-[11px] font-bold text-cls-muted">검증 보류 분리</div>
+            <div class="text-lg font-black text-amber-700 font-mono mt-0.5">7명 보호</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50">
+            <div class="text-[11px] font-bold text-cls-muted">정기 후원 시민</div>
+            <div class="text-lg font-black text-cls-sky font-mono mt-0.5">142명</div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- 우측 세로형 비정치 로컬·공익 광고 배너 (정당·후보 광고 전면 금지 / 정기 후원자 광고 제거 지원) -->
+    <aside id="rightAdAside" aria-label="비정치 로컬 및 공익 광고 영역" class="w-full lg:w-44 xl:w-48 shrink-0 lg:sticky lg:top-24">
+      <div class="rounded-2xl border-2 border-dashed border-slate-300/90 bg-white/90 p-4 flex lg:flex-col items-center justify-between lg:justify-center gap-3 text-center lg:min-h-[560px] shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+        <div class="space-y-1">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black tracking-wider bg-cls-mintSoft text-cls-mint uppercase">비정치 로컬 AD</span>
+          <div class="text-[10px] font-extrabold text-cls-coral">정당·후보 광고 전면 금지</div>
+        </div>
+        <div class="space-y-2 lg:my-auto text-left lg:text-center flex-1 lg:flex-initial">
+          <div class="text-xs sm:text-sm font-black text-cls-ink">지역 소상공인 · 공익 캠페인</div>
+          <p class="text-[11px] font-medium text-cls-muted leading-relaxed">
+            160 × 600 세로 네이티브 배너<br class="hidden lg:inline" />
+            로컬 브랜드 · 생활 서비스 · 공익 캠페인만 집행합니다.
+          </p>
+        </div>
+        <div class="flex lg:flex-col gap-1.5 shrink-0 w-auto lg:w-full">
+          <a href="politicians_support.html" class="soft-btn bg-cls-yellowSoft text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap text-center">
+            광고 없이 후원하기 →
+          </a>
+          <a href="politicians_principles.html" class="text-[10px] font-bold text-cls-muted hover:text-cls-sky text-center underline">
+            광고·수익 투명성 원칙
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 모든 페이지 우측 하단 고정 [후원하기] 플로팅 버튼 -->
+  <a href="politicians_support.html" aria-label="공약기록 후원하기 페이지로 이동"
+     class="fixed bottom-5 right-5 z-40 soft-btn bg-cls-yellow text-cls-ink px-4 sm:px-5 py-3 rounded-full text-xs sm:text-sm font-black inline-flex items-center gap-2 border-2 border-white shadow-[0_10px_25px_rgba(15,23,42,0.18)] hover:scale-[1.03] transition-transform">
+    <span class="relative flex h-2.5 w-2.5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cls-coral opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cls-coral"></span>
+    </span>
+    <span>💛 후원하기</span>
+  </a>
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-7 text-center text-[11px] font-medium text-cls-muted space-y-2">
+    <div class="flex flex-wrap items-center justify-center gap-3 font-bold text-cls-sub">
+      <a href="politicians_principles.html" class="hover:text-cls-sky underline">운영 원칙 · 수익 투명성</a>
+      <span>·</span>
+      <a href="politicians_rebuttal.html" class="hover:text-cls-sky underline">의원실 공식 반론 코너</a>
+      <span>·</span>
+      <a href="politicians_support.html" class="hover:text-cls-sky underline">정기 후원 멤버십</a>
+    </div>
+    <div>공약기록 Django 연동용 분리 템플릿 · 정당 및 후보의 광고·유료 노출을 일절 받지 않습니다. 표시된 인물과 수치는 시연용 가상 샘플입니다.</div>
+  </footer>
+  <script src="../static/js/common.js"></script>
+  <script src="../static/js/principles.js"></script>
+  <script src="../static/js/ad-preference.js"></script>
+</body>
+</html>

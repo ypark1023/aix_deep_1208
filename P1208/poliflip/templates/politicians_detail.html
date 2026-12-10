@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공약기록 — 의원 말바꿈 타임라인 · 질문하기 (4. 상세)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="../static/js/theme.js"></script>
+  <link rel="stylesheet" href="../static/css/board.css">
+</head>
+<body>
+  <!-- 공통 상단 헤더 (Django: base.html include 권장) -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.04)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="politicians_main.html" class="flex items-center gap-2 text-left group shrink-0">
+          <span class="w-9 h-9 rounded-2xl bg-cls-yellow text-cls-ink flex items-center justify-center text-base shadow-[0_3px_10px_rgba(255,225,77,0.45)] -rotate-3 group-hover:rotate-0 transition-transform">
+            📢
+          </span>
+          <span class="text-lg font-black tracking-tight text-cls-ink">공약기록</span>
+        </a>
+
+        <nav class="hidden md:inline-flex items-center bg-slate-100/90 p-1 rounded-xl gap-0.5 ml-1" aria-label="페이지 이동">
+          <a href="politicians_ranking.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">순위 보기</a>
+          <a href="politicians_detail.html" class="px-2.5 py-1 rounded-lg text-xs font-black bg-white text-cls-ink shadow-xs whitespace-nowrap">말바꿈 타임라인</a>
+          <a href="politicians_verify_feed.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">검증 요청</a>
+          <a href="politicians_board.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">동네 게시판</a>
+          <a href="politicians_rebuttal.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">반론 코너</a>
+          <a href="politicians_principles.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">운영 원칙</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <form action="politicians_full_ranking.html" method="get" class="hidden xl:flex items-center relative" role="search">
+          <input type="search" name="q" placeholder="의원 · 지역구 검색" aria-label="의원 및 지역구 통합 검색"
+                 class="w-36 2xl:w-44 bg-slate-100/90 focus:bg-white border border-transparent focus:border-cls-sky/40 rounded-full pl-3 pr-7 py-1.5 text-xs font-semibold text-cls-ink placeholder:text-cls-muted focus:outline-none focus:ring-2 focus:ring-cls-sky/20 transition-all" />
+          <button type="submit" aria-label="검색" class="absolute right-2 text-xs text-cls-muted hover:text-cls-ink">🔍</button>
+        </form>
+
+        <div class="inline-flex items-center gap-1.5" role="tablist" aria-label="직책 선택">
+          <button type="button" id="roleAsmBtn" role="tab" data-set-role="assembly" class="soft-btn px-2.5 sm:px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+            🏛️ 국회의원
+          </button>
+          <button type="button" id="roleGovBtn" role="tab" data-set-role="governor" class="soft-btn px-2.5 sm:px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+            🏙️ 광역시도단체장
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:hidden border-t border-slate-100 bg-white/95 px-3 py-2 space-y-2">
+      <div class="flex items-center gap-1 overflow-x-auto">
+        <a href="politicians_ranking.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">순위</a>
+        <a href="politicians_detail.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-black text-center bg-cls-yellow text-cls-ink whitespace-nowrap">타임라인</a>
+        <a href="politicians_verify_feed.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">검증요청</a>
+        <a href="politicians_board.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">게시판</a>
+        <a href="politicians_rebuttal.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">반론</a>
+        <a href="politicians_principles.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">원칙</a>
+      </div>
+      <form action="politicians_full_ranking.html" method="get" class="relative" role="search">
+        <input type="search" name="q" placeholder="의원 이름 · 지역구 통합 검색" aria-label="모바일 통합 검색"
+               class="w-full bg-slate-100 rounded-xl pl-3 pr-8 py-1.5 text-xs font-semibold text-cls-ink focus:outline-none focus:ring-2 focus:ring-cls-sky/30" />
+        <button type="submit" aria-label="검색" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs">🔍</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 flex flex-col lg:flex-row items-start gap-6">
+    <main class="flex-1 min-w-0 w-full space-y-7 fade-in">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a id="detailBackLink" href="politicians_ranking.html" class="soft-btn bg-white text-cls-ink px-4 py-2 rounded-2xl text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5">
+        <span aria-hidden="true">←</span><span id="detailBackLabel">순위 보드로 돌아가기</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="politicians_rebuttal.html" class="soft-btn bg-cls-skySoft text-cls-sky px-3 py-1.5 rounded-xl text-xs font-black inline-flex items-center gap-1">⚖️ 공식 반론 보기</a>
+        <a id="goBoardTopLink" href="politicians_board.html" class="soft-btn bg-cls-mintSoft text-cls-mint px-3.5 py-1.5 rounded-xl text-xs font-black inline-flex items-center gap-1">
+          <span>🏫 우리 동네 게시판 보기</span><span aria-hidden="true">→</span>
+        </a>
+        <button type="button" data-step-pol="-1" class="soft-btn bg-white text-cls-sub px-3 py-1.5 rounded-xl text-xs font-extrabold">‹ 이전 인물</button>
+        <button type="button" data-step-pol="1" class="soft-btn bg-white text-cls-sub px-3 py-1.5 rounded-xl text-xs font-extrabold">다음 인물 ›</button>
+      </div>
+    </div>
+
+    <!-- 프로필 요약 카드 -->
+    <section class="board-card p-5 sm:p-7 overflow-visible">
+      <div id="detailPin" class="pin-dot bg-cls-dpk"></div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="flex items-center gap-4">
+          <div id="detailAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center shrink-0 shadow-inner"></div>
+          <div>
+            <div id="detailBadges" class="flex flex-wrap items-center gap-1.5 mb-1.5"></div>
+            <h1 id="detailName" class="text-2xl sm:text-3xl font-black tracking-tight text-cls-ink"></h1>
+            <p id="detailDistrict" class="text-xs sm:text-sm font-bold text-cls-muted mt-0.5"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:w-80 shrink-0">
+          <div class="p-3.5 rounded-2xl bg-cls-coralSoft/80 border border-rose-100">
+            <div class="text-[11px] font-extrabold text-cls-coral">말바꿈 빈도</div>
+            <div id="detailFlipStat" class="text-xl font-black text-cls-ink font-mono mt-0.5"></div>
+            <div id="detailFlipSub" class="text-[11px] font-semibold text-cls-sub"></div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-cls-skySoft/80 border border-blue-100">
+            <div class="text-[11px] font-extrabold text-cls-sky">공약 이행률</div>
+            <div id="detailFulfillStat" class="text-xl font-black text-cls-ink font-mono mt-0.5"></div>
+            <div id="detailFulfillSub" class="text-[11px] font-semibold text-cls-sub"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-slate-50 flex items-start gap-2.5">
+          <span class="font-extrabold text-cls-muted bg-white px-2.5 py-0.5 rounded-lg shadow-xs shrink-0">최초 약속</span>
+          <div><span id="detailBeforeText" class="text-cls-sub font-semibold leading-relaxed"></span><p id="detailBeforeSource" class="mt-2 text-xs"></p></div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-cls-yellowSoft/80 border border-amber-200/60 flex items-start gap-2.5">
+          <span class="font-extrabold text-cls-ink bg-cls-yellow px-2.5 py-0.5 rounded-lg shadow-xs shrink-0">후속 발언</span>
+          <div><span id="detailAfterText" class="text-cls-ink font-bold leading-relaxed"></span><p id="detailAfterSource" class="mt-2 text-xs"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 어떻게 말 바꿨는지 타임라인 (하단에 [질문하기] 1회 배치) -->
+    <section aria-labelledby="timeline-heading" class="board-card p-5 sm:p-7 space-y-5 overflow-visible">
+      <div class="pin-dot bg-cls-coral"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-cls-coral bg-cls-coralSoft px-2.5 py-0.5 rounded-full">🕒 시간순 입장 변화 추적</span>
+          <h2 id="timeline-heading" class="text-xl sm:text-2xl font-black text-cls-ink mt-1.5">공약과 후속 발언 타임라인</h2>
+          <p class="text-xs text-cls-muted font-medium mt-0.5">
+            가상 예시 문구를 대조합니다. 실제 원문이 등록되기 전까지 변경 판정은 보류합니다.
+          </p>
+        </div>
+        <span id="timelineCountBadge" class="text-xs font-extrabold text-cls-sub bg-slate-100 px-3 py-1.5 rounded-xl shrink-0"></span>
+      </div>
+
+      <div class="relative pl-12 space-y-5">
+        <div class="timeline-line" aria-hidden="true"></div>
+        <div id="detailTimelineList" class="space-y-5"></div>
+      </div>
+
+      <!-- 타임라인 하단 단일 [질문하기] 바 -->
+      <div class="pt-5 mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cls-yellowSoft/55 rounded-2xl p-4 sm:p-5 border border-amber-200/70">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-black text-cls-ink">이 말바꿈에 대해 의원에게 해명을 요청할까요?</span>
+            <span id="timelineQuestionStatus" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white text-cls-coral shadow-xs"></span>
+          </div>
+          <div class="flex items-center gap-2.5 text-[11px] font-bold text-cls-sub">
+            <span>청원 진행도 <strong id="timelineProgressText" class="font-mono text-cls-ink">84 / 100명</strong></span>
+            <div class="h-2 w-28 sm:w-36 rounded-full bg-white shadow-inner overflow-hidden">
+              <div id="timelineProgressBar" class="h-full rounded-full bg-cls-coral transition-all duration-300" style="width: 84%"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="openQuestionPopupBtn" class="soft-btn bg-cls-yellow text-cls-ink px-5 py-2.5 rounded-2xl text-sm font-black inline-flex items-center justify-center gap-2 whitespace-nowrap self-start sm:self-auto">
+          <span id="questionBtnIcon">🙋</span>
+          <span id="questionBtnLabel">질문하기</span>
+          <span id="polQuestionTotal" class="font-mono text-xs px-2 py-0.5 rounded-lg bg-white/85 text-cls-coral">84</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 근거 자료 (공약집, 언론기사 썸네일 누르면 링크) -->
+    <section aria-labelledby="evidence-heading" class="board-card p-5 sm:p-7 space-y-5 overflow-visible">
+      <div class="pin-dot bg-cls-mint"></div>
+      <div class="flex flex-wrap items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-cls-mint bg-cls-mintSoft px-2.5 py-0.5 rounded-full">📎 1차 원문 · 보도 검증</span>
+          <h2 id="evidence-heading" class="text-xl sm:text-2xl font-black text-cls-ink mt-1.5">원문 근거 자료 (공약집 · 언론기사)</h2>
+          <p class="text-xs text-cls-muted font-medium mt-0.5">각 공약집·회의록 및 언론기사 썸네일 카드를 누르면 해당 원문 링크로 바로 이동합니다.</p>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl" role="group" aria-label="근거 유형 필터">
+          <button type="button" data-ev-filter="all" class="ev-filter-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-colors">전체</button>
+          <button type="button" data-ev-filter="pledge" class="ev-filter-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-colors">📘 공약집·회의록</button>
+          <button type="button" data-ev-filter="news" class="ev-filter-btn px-3 py-1 rounded-lg text-xs font-extrabold transition-colors">📰 언론기사</button>
+        </div>
+      </div>
+      <div id="detailEvidenceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+    <!-- 우측 세로형 비정치 로컬·공익 광고 배너 (정당·후보 광고 전면 금지 / 정기 후원자 광고 제거 지원) -->
+    <aside id="rightAdAside" aria-label="비정치 로컬 및 공익 광고 영역" class="w-full lg:w-44 xl:w-48 shrink-0 lg:sticky lg:top-24">
+      <div class="rounded-2xl border-2 border-dashed border-slate-300/90 bg-white/90 p-4 flex lg:flex-col items-center justify-between lg:justify-center gap-3 text-center lg:min-h-[560px] shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+        <div class="space-y-1">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black tracking-wider bg-cls-mintSoft text-cls-mint uppercase">비정치 로컬 AD</span>
+          <div class="text-[10px] font-extrabold text-cls-coral">정당·후보 광고 전면 금지</div>
+        </div>
+        <div class="space-y-2 lg:my-auto text-left lg:text-center flex-1 lg:flex-initial">
+          <div class="text-xs sm:text-sm font-black text-cls-ink">지역 소상공인 · 공익 캠페인</div>
+          <p class="text-[11px] font-medium text-cls-muted leading-relaxed">
+            160 × 600 세로 네이티브 배너<br class="hidden lg:inline" />
+            로컬 브랜드 · 생활 서비스 · 공익 캠페인만 집행합니다.
+          </p>
+        </div>
+        <div class="flex lg:flex-col gap-1.5 shrink-0 w-auto lg:w-full">
+          <a href="politicians_support.html" class="soft-btn bg-cls-yellowSoft text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap text-center">
+            광고 없이 후원하기 →
+          </a>
+          <a href="politicians_principles.html" class="text-[10px] font-bold text-cls-muted hover:text-cls-sky text-center underline">
+            광고·수익 투명성 원칙
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 질문하기 팝업 모달 (체크 후 우리 동네 게시판 이동 여부 확인) -->
+  <div id="questionPopupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="qPopupTitle">
+    <div class="board-card max-w-md w-full p-6 space-y-5 fade-in">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-cls-yellowSoft text-amber-800 mb-1.5">🙋 시민 질문 동참</span>
+          <h3 id="qPopupTitle" class="text-lg font-black text-cls-ink">이 말바꿈에 함께 질문하시겠어요?</h3>
+          <p id="qPopupPolMeta" class="text-xs font-bold text-cls-muted mt-0.5"></p>
+        </div>
+        <button type="button" id="closeQPopupBtn" aria-label="닫기" class="soft-btn w-8 h-8 rounded-xl bg-slate-100 text-cls-sub font-black flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
+        <div class="font-extrabold text-cls-muted">질문 대상 변경 내용</div>
+        <p id="qPopupSummary" class="font-bold text-cls-ink leading-relaxed"></p>
+      </div>
+
+      <label id="qCheckCard" for="qConfirmCheck" class="flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 bg-white cursor-pointer transition-all select-none hover:border-cls-yellow">
+        <input id="qConfirmCheck" type="checkbox" class="mt-0.5 w-5 h-5 rounded-md accent-amber-400 cursor-pointer shrink-0" />
+        <div class="space-y-0.5">
+          <div class="text-sm font-black text-cls-ink">네, 이 공약 변경에 대해 함께 질문합니다</div>
+          <p class="text-xs font-medium text-cls-sub">체크하면 질문 공감 수가 +1 반영되고 우리 동네 게시판 청원에 집계됩니다.</p>
+        </div>
+      </label>
+
+      <div id="qBoardPrompt" class="hidden p-4 rounded-2xl bg-cls-mintSoft/80 border border-emerald-200/80 space-y-2 fade-in">
+        <div class="flex items-center gap-2 text-xs font-black text-emerald-900">
+          <span>✅</span>
+          <span>질문 동참이 체크되었습니다!</span>
+        </div>
+        <p class="text-xs font-bold text-emerald-800">
+          다른 주민들의 질문과 청원 현황을 보러 <strong>[우리 동네 게시판]</strong>으로 이동할까요?
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="qStayBtn" class="soft-btn bg-white text-cls-sub px-4 py-2.5 rounded-xl text-xs font-extrabold">
+          아니요, 여기 있을래요
+        </button>
+        <a id="qGoBoardBtn" href="politicians_board.html" class="soft-btn bg-slate-200 text-slate-400 pointer-events-none px-4 py-2.5 rounded-xl text-xs font-black inline-flex items-center gap-1.5 transition-colors">
+          <span>🏫 우리 동네 게시판으로 가기</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모든 페이지 우측 하단 고정 [후원하기] 플로팅 버튼 -->
+  <!-- Django: href="{% url 'politicians:support' %}" -->
+  <a href="politicians_support.html" aria-label="공약기록 후원하기 페이지로 이동"
+     class="fixed bottom-5 right-5 z-40 soft-btn bg-cls-yellow text-cls-ink px-4 sm:px-5 py-3 rounded-full text-xs sm:text-sm font-black inline-flex items-center gap-2 border-2 border-white shadow-[0_10px_25px_rgba(15,23,42,0.18)] hover:scale-[1.03] transition-transform">
+    <span class="relative flex h-2.5 w-2.5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cls-coral opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cls-coral"></span>
+    </span>
+    <span>💛 후원하기</span>
+  </a>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-7 text-center text-[11px] font-medium text-cls-muted space-y-2">
+    <div class="flex flex-wrap items-center justify-center gap-3 font-bold text-cls-sub">
+      <a href="politicians_principles.html" class="hover:text-cls-sky underline">운영 원칙 · 수익 투명성</a>
+      <span>·</span>
+      <a href="politicians_rebuttal.html" class="hover:text-cls-sky underline">의원실 공식 반론 코너</a>
+      <span>·</span>
+      <a href="politicians_support.html" class="hover:text-cls-sky underline">정기 후원 멤버십</a>
+    </div>
+    <div>공약기록 Django 연동용 분리 템플릿 · 정당 및 후보의 광고·유료 노출을 일절 받지 않습니다. 표시된 인물과 수치는 시연용 가상 샘플입니다.</div>
+  </footer>
+
+  <script src="../static/js/records.js"></script>
+  <script src="../static/js/common.js"></script>
+  <script src="../static/js/detail.js"></script>
+
+  <script src="../static/js/ad-preference.js"></script>
+</body>
+</html>

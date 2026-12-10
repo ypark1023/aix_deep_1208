@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공약기록 — 우리 동네 게시판 (5. 질문·청원 게시판)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            cls: {
+              bg: '#FAFBFD',
+              ink: '#1E293B',
+              sub: '#475569',
+              muted: '#64748B',
+              yellow: '#FFE14D',
+              yellowSoft: '#FFFBEB',
+              coral: '#FF5A5F',
+              coralSoft: '#FFF1F2',
+              sky: '#3B82F6',
+              skySoft: '#EFF6FF',
+              mint: '#10B981',
+              mintSoft: '#ECFDF5',
+              amber: '#F59E0B',
+              amberSoft: '#FEF3C7',
+              chalk: '#1F5C4A',
+              dpk: '#1D4ED8',
+              dpkSoft: '#EFF6FF',
+              ppp: '#DC2626',
+              pppSoft: '#FFF1F2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      font-family: "Pretendard Variable", Pretendard, Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1E293B;
+      background-color: #FAFBFD;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-color: #FAFBFD;
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .board-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
+      position: relative;
+    }
+    .soft-btn {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 -2px 0 rgba(15, 23, 42, 0.09);
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .soft-btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.11), 0 2px 4px rgba(15, 23, 42, 0.05), inset 0 -2px 0 rgba(15, 23, 42, 0.09);
+    }
+    .soft-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08), inset 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 3px 6px rgba(15, 23, 42, 0.22), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+    .thumb-card, .petition-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .thumb-card:hover, .petition-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+    }
+    .timeline-line {
+      position: absolute;
+      left: 19px;
+      top: 24px;
+      bottom: 24px;
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(to bottom, #93C5FD 0%, #FBBF24 50%, #FB7185 100%);
+    }
+    .pop-bump {
+      animation: popBump 0.22s ease-out;
+    }
+    @keyframes popBump {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 공통 상단 헤더 (Django: base.html include 권장) -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.04)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="politicians_main.html" class="flex items-center gap-2 text-left group shrink-0">
+          <span class="w-9 h-9 rounded-2xl bg-cls-yellow text-cls-ink flex items-center justify-center text-base shadow-[0_3px_10px_rgba(255,225,77,0.45)] -rotate-3 group-hover:rotate-0 transition-transform">
+            📢
+          </span>
+          <span class="text-lg font-black tracking-tight text-cls-ink">공약기록</span>
+        </a>
+
+        <nav class="hidden md:inline-flex items-center bg-slate-100/90 p-1 rounded-xl gap-0.5 ml-1" aria-label="페이지 이동">
+          <a href="politicians_ranking.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">순위 보기</a>
+          <a href="politicians_detail.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">말바꿈 타임라인</a>
+          <a href="politicians_verify_feed.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">검증 요청</a>
+          <a href="politicians_board.html" class="px-2.5 py-1 rounded-lg text-xs font-black bg-white text-cls-ink shadow-xs whitespace-nowrap">동네 게시판</a>
+          <a href="politicians_rebuttal.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">반론 코너</a>
+          <a href="politicians_principles.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">운영 원칙</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <form action="politicians_full_ranking.html" method="get" class="hidden xl:flex items-center relative" role="search">
+          <input type="search" name="q" placeholder="의원 · 지역구 검색" aria-label="의원 및 지역구 통합 검색"
+                 class="w-36 2xl:w-44 bg-slate-100/90 focus:bg-white border border-transparent focus:border-cls-sky/40 rounded-full pl-3 pr-7 py-1.5 text-xs font-semibold text-cls-ink placeholder:text-cls-muted focus:outline-none focus:ring-2 focus:ring-cls-sky/20 transition-all" />
+          <button type="submit" aria-label="검색" class="absolute right-2 text-xs text-cls-muted hover:text-cls-ink">🔍</button>
+        </form>
+
+        <div class="inline-flex items-center gap-1.5" role="tablist" aria-label="직책 선택">
+          <button type="button" id="roleAsmBtn" role="tab" data-set-role="assembly" class="soft-btn px-2.5 sm:px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+            🏛️ 국회의원
+          </button>
+          <button type="button" id="roleGovBtn" role="tab" data-set-role="governor" class="soft-btn px-2.5 sm:px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+            🏙️ 광역시도단체장
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:hidden border-t border-slate-100 bg-white/95 px-3 py-2 space-y-2">
+      <div class="flex items-center gap-1 overflow-x-auto">
+        <a href="politicians_ranking.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">순위</a>
+        <a href="politicians_detail.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">타임라인</a>
+        <a href="politicians_verify_feed.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">검증요청</a>
+        <a href="politicians_board.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-black text-center bg-cls-yellow text-cls-ink whitespace-nowrap">게시판</a>
+        <a href="politicians_rebuttal.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">반론</a>
+        <a href="politicians_principles.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">원칙</a>
+      </div>
+      <form action="politicians_full_ranking.html" method="get" class="relative" role="search">
+        <input type="search" name="q" placeholder="의원 이름 · 지역구 통합 검색" aria-label="모바일 통합 검색"
+               class="w-full bg-slate-100 rounded-xl pl-3 pr-8 py-1.5 text-xs font-semibold text-cls-ink focus:outline-none focus:ring-2 focus:ring-cls-sky/30" />
+        <button type="submit" aria-label="검색" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs">🔍</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 flex flex-col lg:flex-row items-start gap-6">
+    <main class="flex-1 min-w-0 w-full space-y-7 fade-in">
+    <!-- Hero / Petition Banner -->
+    <section class="board-card p-5 sm:p-7 overflow-visible">
+      <div class="pin-dot bg-cls-mint"></div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-cls-mintSoft text-cls-mint mb-2">
+            🏫 시민 질문 · 청원 게시판 (100명 달성 시 공식 질의서 발송)
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-cls-ink">
+            [ 우리 동네 게시판 ] <span id="boardRoleLabel" class="text-cls-sky">국회의원</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-cls-sub font-medium mt-1">
+            타임라인에서 모인 <strong class="text-cls-ink">[🙋 질문하기]</strong>가 청원 안건으로 모입니다. 우리 동네 의원에게 궁금한 말바꿈 사유에 함께 질문해 보세요.
+          </p>
+        </div>
+
+        <button type="button" id="openNewPostBtn" class="soft-btn bg-cls-yellow text-cls-ink px-5 py-3 rounded-2xl text-xs sm:text-sm font-black shrink-0 self-start md:self-auto">
+          ✍️ 새 질문 청원 올리기
+        </button>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100">
+        <div class="p-3 rounded-2xl bg-slate-50 text-center">
+          <div class="text-[11px] font-bold text-cls-muted">등록된 질문 청원</div>
+          <div id="kpiTotalPosts" class="text-lg sm:text-xl font-black text-cls-ink font-mono mt-0.5">0건</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-cls-coralSoft/70 text-center">
+          <div class="text-[11px] font-bold text-cls-coral">100명 달성 · 질의 대기</div>
+          <div id="kpiReachedPosts" class="text-lg sm:text-xl font-black text-cls-coral font-mono mt-0.5">0건</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-cls-mintSoft/80 text-center">
+          <div class="text-[11px] font-bold text-cls-mint">의원실 답변 완료</div>
+          <div id="kpiAnsweredPosts" class="text-lg sm:text-xl font-black text-cls-mint font-mono mt-0.5">0건</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters Bar -->
+    <section class="board-card p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Region Pills -->
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="지역 필터">
+          <span class="text-xs font-extrabold text-cls-muted mr-1">📍 지역</span>
+          <button type="button" data-region="all" class="region-btn px-3 py-1 rounded-xl text-xs font-extrabold transition-colors">전체</button>
+          <button type="button" data-region="경기" class="region-btn px-3 py-1 rounded-xl text-xs font-extrabold transition-colors">경기</button>
+          <button type="button" data-region="서울" class="region-btn px-3 py-1 rounded-xl text-xs font-extrabold transition-colors">서울</button>
+          <button type="button" data-region="부산" class="region-btn px-3 py-1 rounded-xl text-xs font-extrabold transition-colors">부산</button>
+          <button type="button" data-region="인천" class="region-btn px-3 py-1 rounded-xl text-xs font-extrabold transition-colors">인천</button>
+          <button type="button" data-region="대구" class="region-btn px-3 py-1 rounded-xl text-xs font-extrabold transition-colors">대구</button>
+          <button type="button" data-region="광주" class="region-btn px-3 py-1 rounded-xl text-xs font-extrabold transition-colors">광주</button>
+        </div>
+
+        <!-- Status & Sort -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="statusFilterSelect" aria-label="진행 상태 필터" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-cls-ink focus:outline-none">
+            <option value="all">상태: 전체</option>
+            <option value="open">🗣️ 질문 모집 중</option>
+            <option value="reached">🔥 100명 달성 · 질의 대기</option>
+            <option value="answered">✅ 답변 완료</option>
+          </select>
+          <select id="sortSelect" aria-label="정렬 기준" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-cls-ink focus:outline-none">
+            <option value="votes">정렬: 질문 공감 많은 순</option>
+            <option value="latest">정렬: 최신순</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Petition Cards List -->
+    <section id="petitionList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></section>
+  </main>
+    <!-- 우측 세로형 비정치 로컬·공익 광고 배너 (정당·후보 광고 전면 금지 / 정기 후원자 광고 제거 지원) -->
+    <aside id="rightAdAside" aria-label="비정치 로컬 및 공익 광고 영역" class="w-full lg:w-44 xl:w-48 shrink-0 lg:sticky lg:top-24">
+      <div class="rounded-2xl border-2 border-dashed border-slate-300/90 bg-white/90 p-4 flex lg:flex-col items-center justify-between lg:justify-center gap-3 text-center lg:min-h-[560px] shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+        <div class="space-y-1">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black tracking-wider bg-cls-mintSoft text-cls-mint uppercase">비정치 로컬 AD</span>
+          <div class="text-[10px] font-extrabold text-cls-coral">정당·후보 광고 전면 금지</div>
+        </div>
+        <div class="space-y-2 lg:my-auto text-left lg:text-center flex-1 lg:flex-initial">
+          <div class="text-xs sm:text-sm font-black text-cls-ink">지역 소상공인 · 공익 캠페인</div>
+          <p class="text-[11px] font-medium text-cls-muted leading-relaxed">
+            160 × 600 세로 네이티브 배너<br class="hidden lg:inline" />
+            로컬 브랜드 · 생활 서비스 · 공익 캠페인만 집행합니다.
+          </p>
+        </div>
+        <div class="flex lg:flex-col gap-1.5 shrink-0 w-auto lg:w-full">
+          <a href="politicians_support.html" class="soft-btn bg-cls-yellowSoft text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap text-center">
+            광고 없이 후원하기 →
+          </a>
+          <a href="politicians_principles.html" class="text-[10px] font-bold text-cls-muted hover:text-cls-sky text-center underline">
+            광고·수익 투명성 원칙
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 새 질문 청원 작성 모달 -->
+  <div id="newPostModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="newPostTitle">
+    <div class="board-card max-w-lg w-full p-6 space-y-4 fade-in">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-cls-mintSoft text-cls-mint mb-1">🏫 우리 동네 청원 작성</span>
+          <h3 id="newPostTitle" class="text-lg font-black text-cls-ink">새 질문 청원 올리기</h3>
+          <p class="text-xs font-medium text-cls-muted mt-0.5">선택한 의원의 타임라인과 연동되어 100명 공감 시 공식 질의서로 전달됩니다.</p>
+        </div>
+        <button type="button" id="closeNewPostBtn" aria-label="닫기" class="soft-btn w-8 h-8 rounded-xl bg-slate-100 text-cls-sub font-black flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <form id="newPostForm" class="space-y-3.5">
+        <div>
+          <label for="postPolSelect" class="block text-xs font-extrabold text-cls-sub mb-1">질문 대상 의원 선택</label>
+          <select id="postPolSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-cls-ink focus:outline-none focus:ring-2 focus:ring-cls-sky/40"></select>
+        </div>
+        <div>
+          <label for="postTitleInput" class="block text-xs font-extrabold text-cls-sub mb-1">질문 제목</label>
+          <input id="postTitleInput" type="text" required maxlength="80" placeholder="예: 공약집의 심야버스 연장 약속이 축소된 이유를 알려주세요" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-cls-ink focus:outline-none focus:ring-2 focus:ring-cls-sky/40" />
+        </div>
+        <div>
+          <label for="postBodyInput" class="block text-xs font-extrabold text-cls-sub mb-1">상세 내용</label>
+          <textarea id="postBodyInput" rows="3" required maxlength="400" placeholder="유권자들이 납득할 수 있는 근거 자료와 향후 추진 일정을 요청합니다." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-cls-ink focus:outline-none focus:ring-2 focus:ring-cls-sky/40"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelNewPostBtn" class="soft-btn bg-white text-cls-sub px-4 py-2 rounded-xl text-xs font-extrabold">취소</button>
+          <button type="submit" class="soft-btn bg-cls-yellow text-cls-ink px-5 py-2 rounded-xl text-xs font-black">🙋 청원 등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모든 페이지 우측 하단 고정 [후원하기] 플로팅 버튼 -->
+  <!-- Django: href="{% url 'politicians:support' %}" -->
+  <a href="politicians_support.html" aria-label="공약기록 후원하기 페이지로 이동"
+     class="fixed bottom-5 right-5 z-40 soft-btn bg-cls-yellow text-cls-ink px-4 sm:px-5 py-3 rounded-full text-xs sm:text-sm font-black inline-flex items-center gap-2 border-2 border-white shadow-[0_10px_25px_rgba(15,23,42,0.18)] hover:scale-[1.03] transition-transform">
+    <span class="relative flex h-2.5 w-2.5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cls-coral opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cls-coral"></span>
+    </span>
+    <span>💛 후원하기</span>
+  </a>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-7 text-center text-[11px] font-medium text-cls-muted space-y-2">
+    <div class="flex flex-wrap items-center justify-center gap-3 font-bold text-cls-sub">
+      <a href="politicians_principles.html" class="hover:text-cls-sky underline">운영 원칙 · 수익 투명성</a>
+      <span>·</span>
+      <a href="politicians_rebuttal.html" class="hover:text-cls-sky underline">의원실 공식 반론 코너</a>
+      <span>·</span>
+      <a href="politicians_support.html" class="hover:text-cls-sky underline">정기 후원 멤버십</a>
+    </div>
+    <div>공약기록 Django 연동용 분리 템플릿 · 정당 및 후보의 광고·유료 노출을 일절 받지 않습니다. 표시된 인물과 수치는 시연용 가상 샘플입니다.</div>
+  </footer>
+
+  <script>
+    const POLITICIANS = {
+      assembly: [
+        { id: 'asm-d1', role: 'assembly', party: 'dpk', partyName: '더불어민주당', name: '가상 의원 김가온', region: '경기', district: '경기 솔빛을', flipCount: 6, comparedCount: 20, flipRate: 30, fulfillRate: 22.0, doneCount: 4, totalPledges: 18, before: '청년 주거비 전원 월 15만 원 직접 지원 약속', after: '중위소득 80% 이하 월 10만 원 바우처로 축소 수정', source: '선거공보 p.4 · 상임위 회의록', url: 'https://record.assembly.go.kr/' },
+        { id: 'asm-d2', role: 'assembly', party: 'dpk', partyName: '더불어민주당', name: '가상 의원 이서연', region: '서울', district: '서울 은평병', flipCount: 5, comparedCount: 19, flipRate: 26, fulfillRate: 31.5, doneCount: 6, totalPledges: 19, before: '광역철도 신설역 2026년 착공 100% 국비 반영 공약', after: '지자체 50% 분담 조건으로 변경 및 예타 재검토', source: '선거공보 p.6 · 국토위 질의록', url: 'https://open.assembly.go.kr/' },
+        { id: 'asm-d3', role: 'assembly', party: 'dpk', partyName: '더불어민주당', name: '가상 의원 박도윤', region: '인천', district: '인천 연수갑', flipCount: 4, comparedCount: 18, flipRate: 22, fulfillRate: 18.8, doneCount: 3, totalPledges: 16, before: '임기 내 공공산후조리원 2개소 무상 이용 도입', after: '1개소 민간 위탁 전환 및 소득 기준 차등 감면', source: '선거공보 p.9 · 예결위 심사자료', url: 'https://open.assembly.go.kr/' },
+        { id: 'asm-d4', role: 'assembly', party: 'dpk', partyName: '더불어민주당', name: '가상 의원 정하늘', region: '광주', district: '광주 서구을', flipCount: 3, comparedCount: 16, flipRate: 19, fulfillRate: 26.7, doneCount: 4, totalPledges: 15, before: '지역 AI 창업펀드 500억 원 전액 국비 조성 약속', after: '민간 매칭 포함 200억 원 규모로 조정 발의', source: '선거공보 p.5 · 산자위 회의록', url: 'https://record.assembly.go.kr/' },
+        { id: 'asm-p1', role: 'assembly', party: 'ppp', partyName: '국민의힘', name: '가상 의원 한준서', region: '서울', district: '서울 마포갑', flipCount: 5, comparedCount: 18, flipRate: 28, fulfillRate: 20.0, doneCount: 3, totalPledges: 15, before: '역세권 용적률 500% 일괄 상향 및 규제 전면 폐지', after: '공공기여 25% 충족 단지에 한해 조건부 적용', source: '선거공보 p.7 · 정책 토론회 속기록', url: 'https://record.assembly.go.kr/' },
+        { id: 'asm-p2', role: 'assembly', party: 'ppp', partyName: '국민의힘', name: '가상 의원 강시우', region: '부산', district: '부산 해운대병', flipCount: 5, comparedCount: 21, flipRate: 24, fulfillRate: 28.6, doneCount: 6, totalPledges: 21, before: '특구 법인세 5년 전액 면제 법안 임기 첫해 통과', after: '3년 100%, 2년 50% 감면으로 수정 발의 후 계류', source: '선거공보 p.3 · 의안 원문', url: 'https://open.assembly.go.kr/' },
+        { id: 'asm-p3', role: 'assembly', party: 'ppp', partyName: '국민의힘', name: '가상 의원 송유진', region: '대구', district: '대구 수성갑', flipCount: 4, comparedCount: 19, flipRate: 21, fulfillRate: 16.7, doneCount: 3, totalPledges: 18, before: '도심 군부대 이전 부지 전 구역 공원화 약속', after: '상업·주거 복합개발 40% 포함 계획으로 선회', source: '선거공보 p.5 · 국방위 회의록', url: 'https://record.assembly.go.kr/' }
+      ],
+      governor: [
+        { id: 'gov-d1', role: 'governor', party: 'dpk', partyName: '더불어민주당', name: '가상 단체장 서민호', region: '경기', district: '경기도지사', flipCount: 4, comparedCount: 18, flipRate: 22, fulfillRate: 27.8, doneCount: 5, totalPledges: 18, before: '시내버스 전 도민 단계적 무료화 추진 공약', after: '청년·어르신 교통비 환급 패스 모델로 전환', source: '도정 공약집 · 교통국 브리핑', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' },
+        { id: 'gov-d2', role: 'governor', party: 'dpk', partyName: '더불어민주당', name: '가상 단체장 문지혜', region: '광주', district: '광주광역시장', flipCount: 3, comparedCount: 16, flipRate: 19, fulfillRate: 25.0, doneCount: 4, totalPledges: 16, before: '도시철도 2호선 전 구간 2026년 동시 개통', after: '지반 보강 공사로 2단계 구간 2028년 순연', source: '시정 공약이행계획서 · 시의회 보고', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' },
+        { id: 'gov-p1', role: 'governor', party: 'ppp', partyName: '국민의힘', name: '가상 단체장 권도현', region: '서울', district: '서울특별시장', flipCount: 4, comparedCount: 22, flipRate: 18, fulfillRate: 27.3, doneCount: 6, totalPledges: 22, before: '간선도로 혼잡통행료 단계적 확대 도입 약속', after: '물가 부담 고려해 현행 구간 유지로 입장 선회', source: '선거 토론회 · 시정 발표문', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' },
+        { id: 'gov-p2', role: 'governor', party: 'ppp', partyName: '국민의힘', name: '가상 단체장 신예린', region: '부산', district: '부산광역시장', flipCount: 3, comparedCount: 15, flipRate: 20, fulfillRate: 20.0, doneCount: 3, totalPledges: 15, before: '북항 트램 2027년 상반기 전 구간 동시 개통', after: '매설물 이설 지연으로 2단계 2029년으로 순연', source: '부산시 공약이행계획서', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' }
+      ]
+    };
+
+    const STORAGE_KEY_POSTS = 'gongyak_town_board_posts_v1';
+    const STORAGE_KEY_VOTES = 'gongyak_town_board_votes_v1';
+
+    function safeLoad(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function safeSave(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    const SEED_POSTS = [
+      {
+        id: 'seed-a1', role: 'assembly', region: '경기', district: '경기 솔빛을',
+        polId: 'asm-d1', polName: '가상 의원 김가온', party: 'dpk', partyName: '더불어민주당',
+        stepStage: '공식 수정 · 말바꿈 확정', stepDate: '2026.09.18',
+        title: '청년 주거비 전원 월 15만 원 공약이 중위소득 80% 이하 월 10만 원으로 축소된 이유를 밝혀주세요',
+        body: '선거공보 4페이지에는 소득 기준 없이 지역 청년 전원 월 15만 원 지원을 약속하셨습니다. 축소된 예산 추계 근거와 향후 원안 복구 계획이 있는지 공식 답변을 요청합니다.',
+        votes: 112, status: 'reached', createdAt: '2시간 전'
+      },
+      {
+        id: 'seed-a2', role: 'assembly', region: '서울', district: '서울 마포갑',
+        polId: 'asm-p1', polName: '가상 의원 한준서', party: 'ppp', partyName: '국민의힘',
+        stepStage: '입장 변화 · 조건 추가', stepDate: '2025.04.14',
+        title: '역세권 용적률 500% 일괄 상향 공약에 공공기여 25% 조건이 새로 붙은 경위가 궁금합니다',
+        body: '재건축 조합원 부담이 크게 늘어나는 조건이 추가되었는데, 선거 당시 토론회 발언과 달라진 이유를 지역 주민 설명회에서 투명하게 공개해 주세요.',
+        votes: 86, status: 'open', createdAt: '5시간 전'
+      },
+      {
+        id: 'seed-a3', role: 'assembly', region: '부산', district: '부산 해운대병',
+        polId: 'asm-p2', polName: '가상 의원 강시우', party: 'ppp', partyName: '국민의힘',
+        stepStage: '공식 수정 · 말바꿈 확정', stepDate: '2026.09.18',
+        title: '특구 법인세 5년 전액 면제 법안 수정 발의 후 계류 상태, 올해 본회의 처리 계획은?',
+        body: '임기 첫해 통과를 약속했던 법안이 3년 100%, 2년 50% 감면으로 수정된 뒤 소위에 머물러 있습니다. 지역 기업들을 위한 구체적 통과 일정을 답변해 주세요.',
+        votes: 134, status: 'answered', createdAt: '1일 전',
+        answerText: '[의원실 답변 샘플] 기재부 세수 추계 협의 과정에서 감면 구간을 단계 조정하였으며, 이번 정기국회 조세소위 재상정을 추진 중입니다.'
+      },
+      {
+        id: 'seed-a4', role: 'assembly', region: '인천', district: '인천 연수갑',
+        polId: 'asm-d3', polName: '가상 의원 박도윤', party: 'dpk', partyName: '더불어민주당',
+        stepStage: '공식 수정 · 말바꿈 확정', stepDate: '2026.09.18',
+        title: '공공산후조리원 2개소 무상 이용 공약이 1개소 민간 위탁으로 바뀐 배경을 설명해 주세요',
+        body: '신혼부부 유권자들이 가장 기대했던 공약입니다. 2호점 부지 확보 여부와 소득 기준 완화 계획을 공개해 주세요.',
+        votes: 64, status: 'open', createdAt: '2일 전'
+      },
+      {
+        id: 'seed-g1', role: 'governor', region: '경기', district: '경기도지사',
+        polId: 'gov-d1', polName: '가상 단체장 서민호', party: 'dpk', partyName: '더불어민주당',
+        stepStage: '공식 수정 · 말바꿈 확정', stepDate: '2026.09.18',
+        title: '시내버스 전 도민 무료화 공약을 교통비 환급 패스로 전환한 재정 근거 공개 요청',
+        body: '환급 패스 전환으로 제외되는 일반 직장인 통근자 지원 방안과 단계적 무료화 로드맵이 여전히 유효한지 답변을 부탁드립니다.',
+        votes: 108, status: 'reached', createdAt: '3시간 전'
+      },
+      {
+        id: 'seed-g2', role: 'governor', region: '서울', district: '서울특별시장',
+        polId: 'gov-p1', polName: '가상 단체장 권도현', party: 'ppp', partyName: '국민의힘',
+        stepStage: '입장 변화 · 조건 추가', stepDate: '2024.06.11',
+        title: '간선도로 혼잡통행료 확대 보류 결정, 도심 교통 혼잡 대안은 무엇인가요?',
+        body: '물가 부담을 이유로 현행 유지로 선회한 만큼, 출퇴근 시간대 버스 전용차로 및 지하철 증차 대책을 구체적으로 알려주세요.',
+        votes: 73, status: 'open', createdAt: '1일 전'
+      },
+      {
+        id: 'seed-g3', role: 'governor', region: '부산', district: '부산광역시장',
+        polId: 'gov-p2', polName: '가상 단체장 신예린', party: 'ppp', partyName: '국민의힘',
+        stepStage: '공식 수정 · 말바꿈 확정', stepDate: '2026.09.18',
+        title: '북항 트램 2단계 개통이 2027년에서 2029년으로 2년 순연된 세부 공정표 공개 청원',
+        body: '지하 매설물 이설 지연 외에 추가 예산 확보에 차질이 없는지, 1단계 구간 개통 일정은 지켜지는지 공식 답변을 요청합니다.',
+        votes: 121, status: 'answered', createdAt: '2일 전',
+        answerText: '[시청 교통국 답변 샘플] 1단계 구간은 2027년 하반기 시운전을 목표로 공정을 유지 중이며, 2단계 상세 공정표는 시 누리집에 월별 공개하겠습니다.'
+      }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+      role: params.get('role') === 'governor' ? 'governor' : 'assembly',
+      region: params.get('region') || 'all',
+      status: 'all',
+      sort: 'votes',
+      votedMap: safeLoad(STORAGE_KEY_VOTES, {}),
+      customPosts: safeLoad(STORAGE_KEY_POSTS, [])
+    };
+
+    function getMergedPosts() {
+      const all = [...state.customPosts, ...SEED_POSTS].filter(p => p.role === state.role);
+      return all.map(p => {
+        const toggled = Boolean(state.votedMap[p.id]);
+        const baseVoted = Boolean(p.voted);
+        const isVoted = baseVoted ? !toggled : toggled;
+        const delta = baseVoted ? (toggled ? -1 : 0) : (toggled ? 1 : 0);
+        const votes = Math.max(0, p.votes + delta);
+        const computedStatus = p.status === 'answered' ? 'answered' : (votes >= 100 ? 'reached' : 'open');
+        return { ...p, votes, isVoted, computedStatus };
+      });
+    }
+
+    function render() {
+      document.getElementById('roleAsmBtn').className = state.role === 'assembly' ? 'soft-btn px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap bg-cls-yellow text-cls-ink' : 'soft-btn px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-cls-sub';
+      document.getElementById('roleGovBtn').className = state.role === 'governor' ? 'soft-btn px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap bg-cls-yellow text-cls-ink' : 'soft-btn px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-cls-sub';
+      document.getElementById('boardRoleLabel').textContent = state.role === 'assembly' ? '국회의원' : '광역시도단체장';
+
+      document.querySelectorAll('.region-btn').forEach(btn => {
+        const active = btn.dataset.region === state.region;
+        btn.className = active
+          ? 'region-btn px-3 py-1 rounded-xl text-xs font-black bg-cls-yellow text-cls-ink shadow-xs transition-colors'
+          : 'region-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-cls-sub hover:bg-slate-200/70 transition-colors';
+      });
+
+      const allRolePosts = getMergedPosts();
+      document.getElementById('kpiTotalPosts').textContent = `${allRolePosts.length}건`;
+      document.getElementById('kpiReachedPosts').textContent = `${allRolePosts.filter(p => p.computedStatus === 'reached').length}건`;
+      document.getElementById('kpiAnsweredPosts').textContent = `${allRolePosts.filter(p => p.computedStatus === 'answered').length}건`;
+
+      let filtered = allRolePosts.filter(p => {
+        const matchReg = state.region === 'all' || p.region === state.region;
+        const matchSt = state.status === 'all' || p.computedStatus === state.status;
+        return matchReg && matchSt;
+      });
+      if (state.sort === 'votes') {
+        filtered.sort((a, b) => b.votes - a.votes);
+      }
+
+      document.getElementById('petitionList').innerHTML = filtered.length ? filtered.map(p => {
+        const isDpk = p.party === 'dpk';
+        const partyPill = isDpk ? 'bg-cls-dpkSoft text-cls-dpk' : 'bg-cls-pppSoft text-cls-ppp';
+        const pinColor = isDpk ? 'bg-cls-dpk' : 'bg-cls-ppp';
+        const thumbBg = isDpk ? 'from-blue-50 to-slate-50 border-blue-100' : 'from-rose-50 to-slate-50 border-rose-100';
+        const accentHex = isDpk ? '#1D4ED8' : '#DC2626';
+        const statusMeta = p.computedStatus === 'answered'
+          ? { cls: 'bg-cls-mintSoft text-cls-mint', label: '✅ 답변 완료' }
+          : p.computedStatus === 'reached'
+            ? { cls: 'bg-cls-coralSoft text-cls-coral', label: '🔥 100명 달성' }
+            : { cls: 'bg-cls-skySoft text-cls-sky', label: '🗣️ 모집 중' };
+        const pct = Math.min(100, Math.round((p.votes / 100) * 100));
+        const barColor = p.computedStatus === 'answered' ? 'bg-cls-mint' : p.computedStatus === 'reached' ? 'bg-cls-coral' : 'bg-cls-sky';
+        const voteBtnCls = p.isVoted
+          ? 'soft-btn bg-cls-yellow text-cls-ink px-3.5 py-2 rounded-2xl text-xs font-black inline-flex items-center justify-center gap-1.5 pop-bump flex-1'
+          : 'soft-btn bg-white text-cls-ink hover:bg-cls-yellowSoft px-3.5 py-2 rounded-2xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 flex-1';
+
+        return `
+          <article class="board-card petition-card p-5 flex flex-col justify-between gap-4 overflow-visible">
+            <div class="pin-dot ${pinColor}"></div>
+
+            <div class="space-y-3.5">
+              <!-- 상단: 의원 얼굴 썸네일 자리 + 기본 정보 -->
+              <div class="flex items-start gap-3.5">
+                <!-- Django: <img src="{{ post.politician.photo.url }}" alt="{{ post.politician.name }}" class="w-full h-full object-cover" /> -->
+                <a href="politicians_detail.html?id=${p.polId}&role=${p.role}&from=board"
+                   class="relative w-20 h-20 rounded-2xl bg-gradient-to-br ${thumbBg} border overflow-hidden flex flex-col items-center justify-center shrink-0 shadow-inner group"
+                   aria-label="${p.polName} 상세 보기">
+                  <svg viewBox="0 0 80 80" class="w-14 h-14 -mb-1 group-hover:scale-105 transition-transform" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="40" cy="29" r="14" fill="${accentHex}" fill-opacity="0.30"/>
+                    <path d="M16 68C16 54.745 26.745 44 40 44C53.255 44 64 54.745 64 68" stroke="${accentHex}" stroke-opacity="0.42" stroke-width="6.5" stroke-linecap="round"/>
+                  </svg>
+                  <span class="text-[9px] font-extrabold text-cls-sub bg-white/90 px-1.5 py-0.5 rounded-full shadow-xs mb-1">의원 사진</span>
+                </a>
+
+                <div class="min-w-0 flex-1 space-y-1.5">
+                  <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-cls-yellowSoft text-cls-ink border border-amber-200/70">📍 ${p.district}</span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${statusMeta.cls}">${statusMeta.label}</span>
+                  </div>
+                  <div>
+                    <a href="politicians_detail.html?id=${p.polId}&role=${p.role}&from=board" class="text-sm font-black text-cls-ink hover:text-cls-sky transition-colors inline-flex items-center gap-1">
+                      <span>${p.polName}</span>
+                      <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md ${partyPill}">${p.partyName}</span>
+                    </a>
+                  </div>
+                  <div class="text-[11px] font-bold text-cls-muted truncate">🔗 ${p.stepStage} · ${p.createdAt}</div>
+                </div>
+              </div>
+
+              <!-- 질문 제목 & 내용 -->
+              <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                <h2 class="text-[15px] font-black text-cls-ink leading-snug line-clamp-2">${p.title}</h2>
+                <p class="text-xs text-cls-sub font-medium leading-relaxed line-clamp-3">${p.body}</p>
+              </div>
+
+              ${p.answerText ? `
+                <div class="p-3 rounded-2xl bg-cls-mintSoft/70 border border-emerald-200/70 text-[11px] text-emerald-950 font-semibold leading-relaxed">
+                  ${p.answerText}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- 하단: 청원 진행 바 + 버튼 -->
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold">
+                  <span class="text-cls-muted">청원 진행도</span>
+                  <span class="font-mono font-black text-cls-ink">${p.votes} / 100명 (${pct}%)</span>
+                </div>
+                <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <a href="politicians_detail.html?id=${p.polId}&role=${p.role}&from=board" class="soft-btn bg-slate-50 text-cls-sub px-3 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+                  타임라인
+                </a>
+                <button type="button" data-vote-post="${p.id}" class="${voteBtnCls}">
+                  <span>${p.isVoted ? '🙌' : '🙋'}</span>
+                  <span>나도 질문하기</span>
+                  <span class="font-mono px-1.5 py-0.5 rounded-md ${p.isVoted ? 'bg-white/85 text-cls-ink' : 'bg-slate-100 text-cls-coral'}">${p.votes}</span>
+                </button>
+              </div>
+            </div>
+          </article>`;
+      }).join('') : `
+        <div class="col-span-full board-card p-10 text-center space-y-2">
+          <div class="text-2xl">📭</div>
+          <div class="text-sm font-black text-cls-ink">선택한 조건의 질문 청원이 아직 없습니다.</div>
+          <p class="text-xs text-cls-muted font-medium">상단의 [✍️ 새 질문 청원 올리기] 버튼으로 첫 질문을 등록해 보세요.</p>
+        </div>`;
+    }
+
+    function openNewPostModal() {
+      const sel = document.getElementById('postPolSelect');
+      sel.innerHTML = POLITICIANS[state.role].map(p => `<option value="${p.id}">[${p.district}] ${p.partyName} · ${p.name}</option>`).join('');
+      const modal = document.getElementById('newPostModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeNewPostModal() {
+      const modal = document.getElementById('newPostModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('click', (e) => {
+      const roleBtn = e.target.closest('[data-set-role]');
+      if (roleBtn) { state.role = roleBtn.dataset.setRole; render(); return; }
+      const regBtn = e.target.closest('[data-region]');
+      if (regBtn) { state.region = regBtn.dataset.region; render(); return; }
+      const voteBtn = e.target.closest('[data-vote-post]');
+      if (voteBtn) {
+        const id = voteBtn.dataset.votePost;
+        state.votedMap[id] = !state.votedMap[id];
+        safeSave(STORAGE_KEY_VOTES, state.votedMap);
+        render();
+      }
+    });
+
+    document.getElementById('statusFilterSelect').addEventListener('change', (e) => { state.status = e.target.value; render(); });
+    document.getElementById('sortSelect').addEventListener('change', (e) => { state.sort = e.target.value; render(); });
+    document.getElementById('openNewPostBtn').addEventListener('click', openNewPostModal);
+    document.getElementById('closeNewPostBtn').addEventListener('click', closeNewPostModal);
+    document.getElementById('cancelNewPostBtn').addEventListener('click', closeNewPostModal);
+    document.getElementById('newPostModal').addEventListener('click', (e) => { if (e.target.id === 'newPostModal') closeNewPostModal(); });
+
+    document.getElementById('newPostForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const polId = document.getElementById('postPolSelect').value;
+      const pol = POLITICIANS[state.role].find(x => x.id === polId);
+      const title = document.getElementById('postTitleInput').value.trim();
+      const body = document.getElementById('postBodyInput').value.trim();
+      if (!pol || !title || !body) return;
+
+      state.customPosts.unshift({
+        id: 'custom-' + Date.now(),
+        role: pol.role, region: pol.region, district: pol.district,
+        polId: pol.id, polName: pol.name, party: pol.party, partyName: pol.partyName,
+        stepStage: '유권자 직접 질의', stepDate: '2026.12.08',
+        title, body, votes: 1, voted: true, status: 'open', createdAt: '방금 전'
+      });
+      safeSave(STORAGE_KEY_POSTS, state.customPosts);
+      document.getElementById('postTitleInput').value = '';
+      document.getElementById('postBodyInput').value = '';
+      state.region = 'all';
+      state.status = 'all';
+      document.getElementById('statusFilterSelect').value = 'all';
+      closeNewPostModal();
+      render();
+    });
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNewPostModal(); });
+    render();
+  </script>
+
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('gongyak_supporter_adfree_v1') === 'true') {
+          const ad = document.getElementById('rightAdAside');
+          if (ad) ad.classList.add('hidden');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

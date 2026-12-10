@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공약기록 — 반장 선거 공약판 (1. 메인)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            cls: {
+              bg: '#FAFBFD',
+              ink: '#1E293B',
+              sub: '#475569',
+              muted: '#64748B',
+              yellow: '#FFE14D',
+              yellowSoft: '#FFFBEB',
+              coral: '#FF5A5F',
+              coralSoft: '#FFF1F2',
+              sky: '#3B82F6',
+              skySoft: '#EFF6FF',
+              mint: '#10B981',
+              mintSoft: '#ECFDF5',
+              amber: '#F59E0B',
+              amberSoft: '#FEF3C7',
+              chalk: '#1F5C4A',
+              dpk: '#1D4ED8',
+              dpkSoft: '#EFF6FF',
+              ppp: '#DC2626',
+              pppSoft: '#FFF1F2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      font-family: "Pretendard Variable", Pretendard, Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1E293B;
+      background-color: #FAFBFD;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-color: #FAFBFD;
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .board-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
+      position: relative;
+    }
+    .soft-btn {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 -2px 0 rgba(15, 23, 42, 0.09);
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .soft-btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.11), 0 2px 4px rgba(15, 23, 42, 0.05), inset 0 -2px 0 rgba(15, 23, 42, 0.09);
+    }
+    .soft-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08), inset 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 3px 6px rgba(15, 23, 42, 0.22), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+    .rank-row, .thumb-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .rank-row:hover, .thumb-card:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+    .portrait-blurred {
+      filter: blur(11px) saturate(0.9);
+      transform: scale(1.06);
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+    .portrait-clear {
+      filter: blur(0px) saturate(1);
+      transform: scale(1);
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+    .timeline-line {
+      position: absolute;
+      left: 19px;
+      top: 24px;
+      bottom: 24px;
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(to bottom, #93C5FD 0%, #FBBF24 50%, #FB7185 100%);
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 공통 상단 헤더 (Django: base.html include 권장) -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md shadow-[0_2px_14px_rgba(15,23,42,0.04)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="politicians_main.html" class="flex items-center gap-2 text-left group shrink-0">
+          <span class="w-9 h-9 rounded-2xl bg-cls-yellow text-cls-ink flex items-center justify-center text-base shadow-[0_3px_10px_rgba(255,225,77,0.45)] -rotate-3 group-hover:rotate-0 transition-transform">
+            📢
+          </span>
+          <span class="text-lg font-black tracking-tight text-cls-ink">공약기록</span>
+        </a>
+
+        <nav class="hidden md:inline-flex items-center bg-slate-100/90 p-1 rounded-xl gap-0.5 ml-1" aria-label="페이지 이동">
+          <a href="politicians_ranking.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">순위 보기</a>
+          <a href="politicians_detail.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">말바꿈 타임라인</a>
+          <a href="politicians_verify_feed.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">검증 요청</a>
+          <a href="politicians_board.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">동네 게시판</a>
+          <a href="politicians_rebuttal.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">반론 코너</a>
+          <a href="politicians_principles.html" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cls-muted hover:text-cls-ink whitespace-nowrap">운영 원칙</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <form action="politicians_full_ranking.html" method="get" class="hidden xl:flex items-center relative" role="search">
+          <input type="search" name="q" placeholder="의원 · 지역구 검색" aria-label="의원 및 지역구 통합 검색"
+                 class="w-36 2xl:w-44 bg-slate-100/90 focus:bg-white border border-transparent focus:border-cls-sky/40 rounded-full pl-3 pr-7 py-1.5 text-xs font-semibold text-cls-ink placeholder:text-cls-muted focus:outline-none focus:ring-2 focus:ring-cls-sky/20 transition-all" />
+          <button type="submit" aria-label="검색" class="absolute right-2 text-xs text-cls-muted hover:text-cls-ink">🔍</button>
+        </form>
+
+        <div class="inline-flex items-center gap-1.5" role="tablist" aria-label="직책 선택">
+          <button type="button" id="roleAsmBtn" role="tab" data-set-role="assembly" class="soft-btn px-2.5 sm:px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+            🏛️ 국회의원
+          </button>
+          <button type="button" id="roleGovBtn" role="tab" data-set-role="governor" class="soft-btn px-2.5 sm:px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap">
+            🏙️ 광역시도단체장
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:hidden border-t border-slate-100 bg-white/95 px-3 py-2 space-y-2">
+      <div class="flex items-center gap-1 overflow-x-auto">
+        <a href="politicians_ranking.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">순위</a>
+        <a href="politicians_detail.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">타임라인</a>
+        <a href="politicians_verify_feed.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">검증요청</a>
+        <a href="politicians_board.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">게시판</a>
+        <a href="politicians_rebuttal.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">반론</a>
+        <a href="politicians_principles.html" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-center bg-slate-100 text-cls-sub whitespace-nowrap">원칙</a>
+      </div>
+      <form action="politicians_full_ranking.html" method="get" class="relative" role="search">
+        <input type="search" name="q" placeholder="의원 이름 · 지역구 통합 검색" aria-label="모바일 통합 검색"
+               class="w-full bg-slate-100 rounded-xl pl-3 pr-8 py-1.5 text-xs font-semibold text-cls-ink focus:outline-none focus:ring-2 focus:ring-cls-sky/30" />
+        <button type="submit" aria-label="검색" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs">🔍</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 flex flex-col lg:flex-row items-start gap-6">
+    <main class="flex-1 min-w-0 w-full space-y-10 fade-in">
+    <!-- 메인 페이지 최상단 통합 검색창 -->
+    <section aria-label="메인 통합 검색" class="board-card p-4 sm:p-5 space-y-3 overflow-visible">
+      <form id="mainSearchForm" action="politicians_full_ranking.html" method="get" class="flex items-center gap-2" role="search">
+        <input type="hidden" name="role" id="mainSearchRoleInput" value="assembly" />
+        <div class="relative flex-1">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-cls-muted pointer-events-none">🔍</span>
+          <input id="mainSearchInput" name="q" type="search" placeholder="의원 이름, 지역구(예: 마포갑), 공약 키워드로 바로 검색해 보세요"
+                 class="w-full bg-slate-50 focus:bg-white border border-slate-200 focus:border-cls-sky/50 rounded-2xl pl-10 pr-4 py-3 text-xs sm:text-sm font-semibold text-cls-ink placeholder:text-cls-muted focus:outline-none focus:ring-2 focus:ring-cls-sky/25 transition-all" />
+        </div>
+        <button type="submit" class="soft-btn bg-cls-yellow text-cls-ink px-5 py-3 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap shrink-0">
+          검색
+        </button>
+      </form>
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span class="font-extrabold text-cls-muted mr-1">추천 검색</span>
+        <button type="button" data-main-chip="김가온" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cls-yellowSoft font-bold text-cls-sub transition-colors">#김가온</button>
+        <button type="button" data-main-chip="마포갑" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cls-yellowSoft font-bold text-cls-sub transition-colors">#마포갑</button>
+        <button type="button" data-main-chip="심야" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cls-yellowSoft font-bold text-cls-sub transition-colors">#심야버스</button>
+        <button type="button" data-main-chip="경기도지사" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-cls-yellowSoft font-bold text-cls-sub transition-colors">#경기도지사</button>
+      </div>
+      <div id="mainSearchPreview" class="hidden pt-2 border-t border-slate-100 space-y-2"></div>
+    </section>
+
+    <section aria-labelledby="top3-heading" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-cls-coralSoft text-cls-coral shadow-xs mb-2.5">
+            🚨 이번 주 말 바꿈 TOP 3 · 원문 대조 샘플
+          </span>
+          <h1 id="top3-heading" class="text-2xl sm:text-4xl font-black tracking-tight text-cls-ink">
+            가장 말 많이 바꾼 정치인은?
+          </h1>
+          <p class="text-xs sm:text-sm text-cls-sub font-medium mt-1.5">
+            <span id="roleSubtitle" class="font-extrabold text-cls-sky">국회의원</span> 공약·발언 전후 기록 기준 · 블러된 선거 벽보 카드를 눌러 확인해 보세요 (시연용 가상 샘플)
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="toggleRevealAllBtn" class="soft-btn bg-cls-yellow text-cls-ink px-4 py-2.5 rounded-2xl text-xs font-black whitespace-nowrap">
+            👀 블러 전체 해제하기
+          </button>
+          <a id="goRankingLink" href="politicians_ranking.html" class="soft-btn bg-white text-cls-sky px-4 py-2.5 rounded-2xl text-xs font-black whitespace-nowrap">
+            📊 정당별 순위 보드 →
+          </a>
+        </div>
+      </div>
+
+      <div id="top3Grid" class="grid grid-cols-1 sm:grid-cols-3 gap-6"></div>
+    </section>
+
+    <section aria-label="전국 이슈와 지역 이슈 비교" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div class="board-card p-6 space-y-5 overflow-visible">
+        <div class="pin-dot bg-cls-sky"></div>
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-cls-sky bg-cls-skySoft px-2.5 py-0.5 rounded-full">🇰🇷 전국 학급 회의</span>
+            <h2 class="text-xl font-black text-cls-ink mt-1.5">[전국 이슈] 어떻게 진행되고 있나</h2>
+          </div>
+          <span class="text-xs font-extrabold text-cls-sub bg-slate-100 px-3 py-1 rounded-xl shrink-0">전국 공통</span>
+        </div>
+        <div id="nationalIssueList" class="space-y-4"></div>
+      </div>
+
+      <div class="board-card p-6 space-y-5 overflow-visible">
+        <div class="pin-dot bg-cls-mint"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-cls-mint bg-cls-mintSoft px-2.5 py-0.5 rounded-full">🏫 우리 반 알림장</span>
+            <h2 class="text-xl font-black text-cls-ink mt-1.5">[지역 이슈] 우리 동네는 바뀌었나</h2>
+          </div>
+          <select id="regionSelect" aria-label="지역 선택" class="soft-btn bg-cls-yellowSoft px-3.5 py-2 rounded-xl text-xs font-extrabold text-cls-ink cursor-pointer focus:outline-none">
+            <option value="경기">📍 경기 (솔빛을)</option>
+            <option value="서울">📍 서울 (마포갑)</option>
+            <option value="부산">📍 부산 (해운대병)</option>
+          </select>
+        </div>
+        <div id="localIssueList" class="space-y-4"></div>
+      </div>
+    </section>
+  
+    <!-- 우리 동네 공약 변동 알림 구독 (공익 확장 기능) -->
+    <section aria-label="우리 동네 공약 변동 알림" class="board-card p-5 sm:p-6 bg-gradient-to-r from-cls-yellowSoft/80 via-white to-cls-mintSoft/70 border border-amber-200/70">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-800 bg-white px-2.5 py-0.5 rounded-full shadow-xs">🔔 공익 알림 서비스</span>
+          <h2 class="text-base sm:text-lg font-black text-cls-ink mt-1.5">우리 동네 의원 공약이 바뀌면 바로 알려드릴게요</h2>
+          <p class="text-xs text-cls-sub font-medium mt-0.5">지역을 등록해두면 공약 축소·지연·의원실 반론 등록 시 무료로 알림을 받습니다.</p>
+        </div>
+        <form id="alertSubscribeForm" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+          <select id="alertRegionSel" aria-label="알림 지역 선택" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-cls-ink">
+            <option value="경기">📍 경기</option><option value="서울">📍 서울</option><option value="부산">📍 부산</option><option value="인천">📍 인천</option>
+          </select>
+          <input id="alertEmailInput" type="email" required placeholder="이메일 입력" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-cls-ink w-44 focus:outline-none focus:ring-2 focus:ring-cls-sky/30" />
+          <button type="submit" class="soft-btn bg-cls-yellow text-cls-ink px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap">알림 신청</button>
+        </form>
+      </div>
+      <div id="alertSubscribeMsg" class="hidden text-xs font-black text-cls-mint mt-2"></div>
+    </section>
+  </main>
+    <!-- 우측 세로형 비정치 로컬·공익 광고 배너 (정당·후보 광고 전면 금지 / 정기 후원자 광고 제거 지원) -->
+    <aside id="rightAdAside" aria-label="비정치 로컬 및 공익 광고 영역" class="w-full lg:w-44 xl:w-48 shrink-0 lg:sticky lg:top-24">
+      <div class="rounded-2xl border-2 border-dashed border-slate-300/90 bg-white/90 p-4 flex lg:flex-col items-center justify-between lg:justify-center gap-3 text-center lg:min-h-[560px] shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+        <div class="space-y-1">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-black tracking-wider bg-cls-mintSoft text-cls-mint uppercase">비정치 로컬 AD</span>
+          <div class="text-[10px] font-extrabold text-cls-coral">정당·후보 광고 전면 금지</div>
+        </div>
+        <div class="space-y-2 lg:my-auto text-left lg:text-center flex-1 lg:flex-initial">
+          <div class="text-xs sm:text-sm font-black text-cls-ink">지역 소상공인 · 공익 캠페인</div>
+          <p class="text-[11px] font-medium text-cls-muted leading-relaxed">
+            160 × 600 세로 네이티브 배너<br class="hidden lg:inline" />
+            로컬 브랜드 · 생활 서비스 · 공익 캠페인만 집행합니다.
+          </p>
+        </div>
+        <div class="flex lg:flex-col gap-1.5 shrink-0 w-auto lg:w-full">
+          <a href="politicians_support.html" class="soft-btn bg-cls-yellowSoft text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap text-center">
+            광고 없이 후원하기 →
+          </a>
+          <a href="politicians_principles.html" class="text-[10px] font-bold text-cls-muted hover:text-cls-sky text-center underline">
+            광고·수익 투명성 원칙
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 모든 페이지 우측 하단 고정 [후원하기] 플로팅 버튼 -->
+  <!-- Django: href="{% url 'politicians:support' %}" -->
+  <a href="politicians_support.html" aria-label="공약기록 후원하기 페이지로 이동"
+     class="fixed bottom-5 right-5 z-40 soft-btn bg-cls-yellow text-cls-ink px-4 sm:px-5 py-3 rounded-full text-xs sm:text-sm font-black inline-flex items-center gap-2 border-2 border-white shadow-[0_10px_25px_rgba(15,23,42,0.18)] hover:scale-[1.03] transition-transform">
+    <span class="relative flex h-2.5 w-2.5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cls-coral opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cls-coral"></span>
+    </span>
+    <span>💛 후원하기</span>
+  </a>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-7 text-center text-[11px] font-medium text-cls-muted space-y-2">
+    <div class="flex flex-wrap items-center justify-center gap-3 font-bold text-cls-sub">
+      <a href="politicians_principles.html" class="hover:text-cls-sky underline">운영 원칙 · 수익 투명성</a>
+      <span>·</span>
+      <a href="politicians_rebuttal.html" class="hover:text-cls-sky underline">의원실 공식 반론 코너</a>
+      <span>·</span>
+      <a href="politicians_support.html" class="hover:text-cls-sky underline">정기 후원 멤버십</a>
+    </div>
+    <div>공약기록 Django 연동용 분리 템플릿 · 정당 및 후보의 광고·유료 노출을 일절 받지 않습니다. 표시된 인물과 수치는 시연용 가상 샘플입니다.</div>
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const TOP3_DATA = {
+      assembly: [
+        { id: 'asm-d1', rank: 1, name: '가상 의원 김가온', district: '경기 솔빛을', party: '더불어민주당', changeSummary: '비교 20건 중 6건 입장 변경', keyDiff: '청년 주거비 전원 월 15만 원 → 중위소득 80% 이하 월 10만 원', source: '선거공보 p.4 · 상임위 회의록', tone: { bg: '#FFF1F2', accent: '#E11D48', pin: '#FF5A5F' } },
+        { id: 'asm-p1', rank: 2, name: '가상 의원 한준서', district: '서울 마포갑', party: '국민의힘', changeSummary: '비교 18건 중 5건 입장 변경', keyDiff: '역세권 용적률 500% 일괄 상향 → 공공기여 25% 조건부 적용', source: '선거공보 p.7 · 정책 토론회', tone: { bg: '#EFF6FF', accent: '#2563EB', pin: '#3B82F6' } },
+        { id: 'asm-p2', rank: 3, name: '가상 의원 강시우', district: '부산 해운대병', party: '국민의힘', changeSummary: '비교 21건 중 5건 입장 변경', keyDiff: '특구 법인세 5년 전액 면제 → 3년 100%, 2년 50% 수정 발의', source: '선거공보 p.3 · 의안 원문', tone: { bg: '#ECFDF5', accent: '#059669', pin: '#10B981' } }
+      ],
+      governor: [
+        { id: 'gov-d1', rank: 1, name: '가상 단체장 서민호', district: '경기도지사', party: '더불어민주당', changeSummary: '비교 18건 중 4건 계획 변경', keyDiff: '시내버스 전 도민 무료화 → 청년·어르신 교통비 환급 전환', source: '도정 공약집 · 교통국 브리핑', tone: { bg: '#FFF1F2', accent: '#E11D48', pin: '#FF5A5F' } },
+        { id: 'gov-p1', rank: 2, name: '가상 단체장 권도현', district: '서울특별시장', party: '국민의힘', changeSummary: '비교 22건 중 4건 계획 변경', keyDiff: '간선도로 혼잡통행료 확대 → 물가 부담으로 현행 구간 유지', source: '선거 토론회 · 시정 발표', tone: { bg: '#EFF6FF', accent: '#2563EB', pin: '#3B82F6' } },
+        { id: 'gov-p2', rank: 3, name: '가상 단체장 신예린', district: '부산광역시장', party: '국민의힘', changeSummary: '비교 15건 중 3건 일정 변경', keyDiff: '북항 트램 2027년 전 구간 개통 → 2단계 2029년으로 순연', source: '공약이행계획서 · 시의회 보고', tone: { bg: '#ECFDF5', accent: '#059669', pin: '#10B981' } }
+      ]
+    };
+
+    const NATIONAL_ISSUES = {
+      assembly: [
+        { title: '권력구조 · 지방분권 개헌', status: '논의 지연 · 입장 분화', statusType: 'changed', progress: 40, before: '22대 전반기 4년 중임제·지방분권 전면 개헌 발의 약속', after: '특위 구성 지연 중 · 일부 의원은 지방분권 원포인트 개헌 우선 주장', source: '중앙당 공약집 p.12 · 본회의 회의록', url: 'https://record.assembly.go.kr/' },
+        { title: '국회 세종의사당 · 행정수도 이전', status: '특별법 통과 · 설계 진행', statusType: 'progress', progress: 65, before: '국회 본원 및 대통령 제2집무실 세종 단계 이전 공약', after: '세종의사당 기본설계 착수 · 이전 상임위 범위는 추가 협의 중', source: '열린국회정보 의안 원문', url: 'https://open.assembly.go.kr/' }
+      ],
+      governor: [
+        { title: '권력구조 · 지방분권 개헌', status: '등록된 시·도지사 기록 없음', statusType: 'empty', progress: 0, before: '국회 의제 중심 사안으로 확인된 시·도지사 공식 집행 기록 없음', after: '미확인 기록은 0점으로 집계하지 않으며, 공식 입장 확인 시 반영합니다.', source: '시·도지사협의회 자료 확인 대기', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' },
+        { title: '국회 세종의사당 · 행정수도 이전', status: '지자체 공간 용역 착수', statusType: 'progress', progress: 55, before: '여의도·세종 연계 공간 재구조화 계획 수립 약속', after: '기초 타당성 용역비 12억 집행 · 국회 최종 이전 범위 확정 대기', source: '지자체 도시공간 계획 공고', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' }
+      ]
+    };
+
+    const LOCAL_ISSUES = {
+      '경기': {
+        assembly: [{ title: '우리 동네 막차 연장 (심야 광역버스)', status: '부분 연장 · 조건 변경', statusType: 'changed', progress: 70, before: '수도권 광역버스 막차 새벽 1시(01:00)까지 연장 약속', after: '평일 00:20까지 시범 연장 · 주말 노선 제외 및 국비 분담 협의 중', source: '선거공보 p.6 · 국토위 회의록', url: 'https://open.assembly.go.kr/' }],
+        governor: [{ title: '우리 동네 막차 연장 (심야 광역버스)', status: '평일 시범 운행 집행 완료', statusType: 'done', progress: 90, before: '수도권 출퇴근 심야 광역버스 12개 노선 확대 공약', after: '도비 48억 추경 편성 후 평일 00:20 운행 개시 (월 1.4만 명 이용)', source: '경기도 노선조정 공고', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' }]
+      },
+      '서울': {
+        assembly: [{ title: '역세권 재건축 용적률 완화', status: '조건부 적용으로 변경', statusType: 'changed', progress: 50, before: '역세권 용적률 500% 일괄 상향 추진 약속', after: '공공기여 비율 25% 충족 단지에 한해 단계적 적용으로 선회', source: '선거공보 · 상임위 발언', url: 'https://record.assembly.go.kr/' }],
+        governor: [{ title: '심야 자율주행 버스 노선 확대', status: '2개 노선 시범 운행 중', statusType: 'progress', progress: 75, before: '강남·도심권 심야 자율주행 버스 5개 노선 도입 공약', after: '2개 노선 시범 운행 개시 · 추가 3개 노선 안전성 검증 중', source: '서울시 교통정책 브리핑', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' }]
+      },
+      '부산': {
+        assembly: [{ title: '해안선 침수 방지 차수벽 설치', status: '1차 구간 준공 완료', statusType: 'done', progress: 85, before: '해운대 일대 침수 방지 시설 국비 확보 및 조기 착공', after: '1차 구간 준공 확인 · 2차 구간 잔여 예산 심사 중', source: '국회 예산결산 자료', url: 'https://open.assembly.go.kr/' }],
+        governor: [{ title: '북항 재개발 트램 노선 개통', status: '2단계 개통 2029년 순연', statusType: 'changed', progress: 45, before: '2027년 상반기 전 구간 동시 개통 약속', after: '지하 매설물 이설 지연으로 1단계 우선 개통, 2단계 2029년 조정', source: '부산시 공약이행계획서', url: 'https://policy.nec.go.kr/plc/commiment/initUELCommiment.do?menuId=WINNR2' }]
+      }
+    };
+
+    const state = { role: params.get('role') === 'governor' ? 'governor' : 'assembly', region: '경기', revealed: {} };
+
+    function renderIssueCard(item) {
+      const badgeStyles = { changed: 'bg-cls-coralSoft text-cls-coral', progress: 'bg-cls-amberSoft text-amber-700', done: 'bg-cls-mintSoft text-cls-mint', empty: 'bg-slate-100 text-cls-muted' };
+      const statusEmoji = item.statusType === 'done' ? '⭐ ' : item.statusType === 'changed' ? '🔄 ' : item.statusType === 'empty' ? '📭 ' : '🏃 ';
+      const barColor = item.statusType === 'done' ? 'bg-cls-mint' : item.statusType === 'changed' ? 'bg-cls-coral' : 'bg-cls-amber';
+      return `
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/75 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.04)] space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-[15px] font-black text-cls-ink leading-snug">${item.title}</h3>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full shrink-0 shadow-xs ${badgeStyles[item.statusType]}">${statusEmoji}${item.status}</span>
+          </div>
+          ${item.statusType !== 'empty' ? `<div><div class="flex justify-between font-mono text-[10px] font-bold text-cls-muted mb-1"><span>공약 달성도</span><span>${item.progress}%</span></div><div class="h-2.5 w-full rounded-full bg-white shadow-inner overflow-hidden"><div class="h-full rounded-full ${barColor}" style="width: ${item.progress}%"></div></div></div>` : ''}
+          <div class="space-y-2 text-xs">
+            <div class="flex gap-2.5 items-baseline"><span class="font-extrabold text-cls-muted bg-white px-2 py-0.5 rounded-md shadow-xs shrink-0">처음 약속</span><span class="text-cls-sub font-medium">${item.before}</span></div>
+            <div class="flex gap-2.5 items-baseline"><span class="font-extrabold text-cls-ink bg-cls-yellow/60 px-2 py-0.5 rounded-md shadow-xs shrink-0">현재 변화</span><span class="font-bold text-cls-ink">${item.after}</span></div>
+          </div>
+          <div class="pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-cls-muted font-semibold truncate">📎 ${item.source}</span>
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="soft-btn bg-white px-2.5 py-1 rounded-lg font-extrabold text-cls-sky shrink-0">원문 ↗</a>
+          </div>
+        </div>`;
+    }
+
+    function render() {
+      document.getElementById('roleAsmBtn').className = state.role === 'assembly' ? 'soft-btn px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap bg-cls-yellow text-cls-ink' : 'soft-btn px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-cls-sub';
+      document.getElementById('roleGovBtn').className = state.role === 'governor' ? 'soft-btn px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-black whitespace-nowrap bg-cls-yellow text-cls-ink' : 'soft-btn px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-cls-sub';
+      document.getElementById('roleSubtitle').textContent = state.role === 'assembly' ? '국회의원' : '광역시도단체장';
+      document.getElementById('goRankingLink').href = `politicians_ranking.html?role=${state.role}`;
+      document.getElementById('mainSearchRoleInput').value = state.role;
+
+      const list = TOP3_DATA[state.role];
+      const allRevealed = list.every(x => state.revealed[x.id]);
+      document.getElementById('toggleRevealAllBtn').textContent = allRevealed ? '🙈 다시 블러 처리하기' : '👀 블러 전체 해제하기';
+      const medals = ['🥇 TOP 1', '🥈 TOP 2', '🥉 TOP 3'];
+
+      document.getElementById('top3Grid').innerHTML = list.map((p, idx) => {
+        const isOpen = Boolean(state.revealed[p.id]);
+        return `
+          <div class="board-card p-5 flex flex-col justify-between gap-4 overflow-visible">
+            <div class="pin-dot" style="background: ${p.tone.pin};"></div>
+            <button type="button" data-toggle-card="${p.id}" class="text-left focus:outline-none">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-black px-2.5 py-1 rounded-full shadow-xs ${idx === 0 ? 'bg-cls-yellow text-cls-ink' : 'bg-slate-100 text-cls-ink'}">${medals[idx]}</span>
+                <span class="text-[11px] font-bold text-cls-muted">${isOpen ? '확인됨 · 다시 가리기' : '눌러서 블러 해제'}</span>
+              </div>
+              <div class="relative w-full h-36 rounded-2xl overflow-hidden mb-3.5 flex items-center justify-center shadow-inner" style="background: linear-gradient(160deg, ${p.tone.bg} 0%, #F8FAFC 100%);">
+                <div class="${isOpen ? 'portrait-clear' : 'portrait-blurred'} flex flex-col items-center justify-center w-full h-full">
+                  <svg viewBox="0 0 80 80" class="w-20 h-20" fill="none"><circle cx="40" cy="29" r="14" fill="${p.tone.accent}" fill-opacity="0.32"/><path d="M16 68C16 54.745 26.745 44 40 44C53.255 44 64 54.745 64 68" stroke="${p.tone.accent}" stroke-opacity="0.38" stroke-width="6.5" stroke-linecap="round"/></svg>
+                  <span class="text-[10px] font-extrabold text-cls-sub bg-white/90 px-2.5 py-0.5 rounded-full shadow-xs -mt-1">후보 얼굴 사진 영역</span>
+                </div>
+                ${!isOpen ? `<div class="absolute inset-0 bg-white/35 backdrop-blur-md flex flex-col items-center justify-center gap-2"><span class="w-9 h-9 rounded-2xl bg-cls-yellow text-cls-ink flex items-center justify-center shadow-md text-base font-black -rotate-3">?</span><span class="text-xs font-black text-cls-ink bg-white/95 px-3 py-1 rounded-full shadow-sm">누구일까요? 클릭!</span></div>` : ''}
+              </div>
+              <div class="${isOpen ? '' : 'blur-[5px] select-none'} transition-all duration-300">
+                <div class="flex items-baseline gap-1.5"><span class="text-base font-black text-cls-ink">${p.name}</span><span class="text-xs font-bold text-cls-muted">${p.district}</span></div>
+                <div class="text-xs font-black text-cls-coral mt-1">${p.changeSummary}</div>
+                <p class="text-xs text-cls-sub font-medium mt-1.5 leading-relaxed">${p.keyDiff}</p>
+              </div>
+            </button>
+            <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-cls-muted flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-cls-sub">${p.party}</span>
+              ${isOpen ? `<a href="politicians_detail.html?id=${p.id}&role=${state.role}&from=main" class="font-extrabold text-cls-sky hover:underline">타임라인 보기 →</a>` : `<span class="truncate ml-2">${p.source}</span>`}
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('nationalIssueList').innerHTML = (NATIONAL_ISSUES[state.role] || []).map(renderIssueCard).join('');
+      const locByRegion = LOCAL_ISSUES[state.region] || LOCAL_ISSUES['경기'];
+      document.getElementById('localIssueList').innerHTML = (locByRegion[state.role] || []).map(renderIssueCard).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const roleBtn = e.target.closest('[data-set-role]');
+      if (roleBtn) { state.role = roleBtn.dataset.setRole; render(); return; }
+      const cardBtn = e.target.closest('[data-toggle-card]');
+      if (cardBtn) { const id = cardBtn.dataset.toggleCard; state.revealed[id] = !state.revealed[id]; render(); }
+    });
+    document.getElementById('toggleRevealAllBtn').addEventListener('click', () => {
+      const list = TOP3_DATA[state.role];
+      const allOpen = list.every(x => state.revealed[x.id]);
+      list.forEach(x => { state.revealed[x.id] = !allOpen; });
+      render();
+    });
+    document.getElementById('regionSelect').addEventListener('change', (e) => { state.region = e.target.value; render(); });
+    function updateMainSearchPreview(raw) {
+      const q = (raw || '').trim().toLowerCase();
+      const box = document.getElementById('mainSearchPreview');
+      if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const allTop = [...TOP3_DATA.assembly.map(x => ({...x, role: 'assembly'})), ...TOP3_DATA.governor.map(x => ({...x, role: 'governor'}))];
+      const matches = allTop.filter(x => `${x.name} ${x.district} ${x.party} ${x.keyDiff}`.toLowerCase().includes(q));
+      box.classList.remove('hidden');
+      box.innerHTML = matches.length
+        ? matches.map(m => `
+            <a href="politicians_detail.html?id=${m.id}&role=${m.role}&from=main" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-cls-yellowSoft/70 text-xs transition-colors">
+              <div class="min-w-0">
+                <span class="font-black text-cls-ink">${m.name}</span>
+                <span class="text-cls-muted font-bold ml-1">${m.district} · ${m.party}</span>
+                <div class="text-[11px] text-cls-sub truncate">${m.keyDiff}</div>
+              </div>
+              <span class="text-cls-sky font-extrabold shrink-0">타임라인 →</span>
+            </a>`).join('')
+        : `<div class="text-xs font-bold text-cls-muted py-1">메인 TOP 3 외 전체 인물 검색은 [검색] 버튼을 눌러 확인하세요.</div>`;
+    }
+    document.getElementById('mainSearchInput').addEventListener('input', (e) => updateMainSearchPreview(e.target.value));
+    document.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-main-chip]');
+      if (chip) {
+        const input = document.getElementById('mainSearchInput');
+        input.value = chip.dataset.mainChip;
+        updateMainSearchPreview(input.value);
+      }
+    });
+    document.getElementById('alertSubscribeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const reg = document.getElementById('alertRegionSel').value;
+      const em = document.getElementById('alertEmailInput').value.trim();
+      const msg = document.getElementById('alertSubscribeMsg');
+      msg.textContent = `✅ [${reg}] 지역 공약 변동 알림이 ${em}으로 등록되었습니다 (시연용).`;
+      msg.classList.remove('hidden');
+      e.target.reset();
+    });
+    render();
+  </script>
+
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('gongyak_supporter_adfree_v1') === 'true') {
+          const ad = document.getElementById('rightAdAside');
+          if (ad) ad.classList.add('hidden');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

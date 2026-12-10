@@ -1,0 +1,12 @@
+# 공약기록 HTML 분리 패키지 (Django 연동용 · 9페이지 완성본)
+
+## 파일 구성 (9개 독립 템플릿)
+1. `politicians_main.html` — 1페이지: 메인 (최상단 검색창, 블러 TOP 3, 전국/지역 이슈, 우리 동네 공약 변동 알림 구독)
+2. `politicians_ranking.html` — 2페이지: 순위 보기 (최상단 실시간 검색, 정당별 말바꿈·이행률 비교, 검증 보류)
+3. `politicians_full_ranking.html` — 3페이지: 전체 순위 보기 (통합 검색 `?q=` 연동, 정당 필터)
+4. `politicians_detail.html` — 4페이지: 말바꿈 타임라인 (타임라인 하단 단일 질문하기 팝업, 공약집·언론기사 썸네일, 공식 반론 링크)
+5. `politicians_verify_feed.html` — 5페이지: 검증 요청 피드 (인스타그램 피드형 보류·진행 중 검증 요청, 실시간 검색, 시민 팩트체커 배지)
+6. `politicians_board.html` — 6페이지: 우리 동네 게시판 (2열 카드형 + 의원 사진 썸네일 + 청원 공감)
+7. `politicians_rebuttal.html` — 7페이지: **의원실 공식 반론 · 소명 코너** (기록 vs 반론 나란히 비교, 공식 반론 접수 모달)
+8. `politicians_principles.html` — 8페이지: **운영 원칙 · 수익 투명성** (정당·후보 광고 및 유료 노출 원천 차단 선언, 4대 원칙, 투명성 공개)
+9. `politicians_support.html` — 9페이지: **후원하기** (정기 후원 멤버십 3대 혜택: 광고 제거 체험 토글·월간 PDF 성적표·검증 우선 가중치)
